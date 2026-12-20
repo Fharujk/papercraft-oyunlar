@@ -8,18 +8,9 @@
 - **Konular:** Kelime keşfi (14 sözcük/kalıp), yer edatları (*under*, *behind*, *next to*), kibar isteme kalıbı (*"Can I have ..., please?"*), sayılar & renkler (*three red apples*).
 - **Özellikler:** Tıklayarak/dokunarak yürüme, WASD/Ok tuşları, sesli İngilizce telaffuz, sakin piyano müziği, açılıp kapanabilen 3D kağıt köy, 14 parçalık sesli çıkartma defteri ve final piknik kutlaması.
 
-## Bilgisayarında Nasıl Çalıştırırsın?
+## Bilgisayarında Nasıl Oynarsın?
 
 1. Sağ üstteki **Code → Download ZIP** butonundan projeyi indir ve bilgisayarındaki `papercraft oyunlar` klasörüne çıkar.
-2. Klasör içinde terminal açıp basit bir yerel sunucu başlat:
+2. **`ceyling-paper-village/oyna.html`** dosyasına doğrudan **çift tıkla**! Hiçbir sunucu veya kurulum gerekmeden, internetsiz olarak doğrudan tarayıcında açılır.
 
-```bash
-# Python ile:
-python3 -m http.server 8000
-
-# veya Node.js ile:
-npx serve .
-```
-
-3. Tarayıcında şu adresi aç:
-   `http://localhost:8000/ceyling-paper-village/`
+*(Geliştirici modu: Kaynak dosyalar üzerinde değişiklik yaparken `python3 -m http.server 8000` ile `index.html` üzerinden de çalıştırılabilir.)*
