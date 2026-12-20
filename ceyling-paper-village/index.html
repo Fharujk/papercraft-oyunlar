@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ceyling — Milo's Paper Village</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --page: #f2e6ce;
+    --page-light: #faf3e4;
+    --ink: #3d281a;
+    --ink-soft: rgba(61, 40, 26, 0.72);
+    --accent: #c44c3f;
+    --accent-dark: #9c382e;
+    --gold: #d9a43b;
+    --blue: #4678a0;
+    --sage: #588249;
+    --shadow: rgba(48, 30, 14, 0.24);
+  }
+  * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background: #d5d9b6;
+    font-family: 'Trebuchet MS', 'Nunito', system-ui, -apple-system, sans-serif;
+    color: var(--ink);
+  }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: pointer; }
+
+  /* Reusable Paper Cardstock Surface (paper-ui.md: cream page, cocoa ink, double neatline frame) */
+  .paper-sheet {
+    background:
+      radial-gradient(circle at 18% 22%, rgba(255, 250, 238, 0.55), transparent 52%),
+      radial-gradient(circle at 82% 78%, rgba(208, 185, 142, 0.22), transparent 55%),
+      var(--page);
+    border: 2px solid rgba(61, 40, 26, 0.72);
+    border-radius: 10px;
+    box-shadow:
+      inset 0 0 0 3px var(--page),
+      inset 0 0 0 4px rgba(61, 40, 26, 0.24),
+      0 7px 20px var(--shadow);
+    color: var(--ink);
+  }
+
+  /* Top-Left Picnic Story Ribbon */
+  .hud-left {
+    position: fixed;
+    top: max(12px, env(safe-area-inset-top));
+    left: max(12px, env(safe-area-inset-left));
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-width: min(335px, calc(100vw - 24px));
+    pointer-events: none;
+  }
+  .quest-ribbon {
+    padding: 9px 13px 10px;
+    pointer-events: auto;
+  }
+  .brand-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 5px;
+  }
+  .brand-title {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: var(--accent-dark);
+  }
+  .brand-sub {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .checklist {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    background: rgba(250, 243, 228, 0.85);
+    border: 1.5px dashed rgba(61, 40, 26, 0.35);
+    color: var(--ink-soft);
+    transition: transform 0.25s ease, background 0.25s ease;
+  }
+  .chip.done {
+    background: #dce8c8;
+    border-style: solid;
+    border-color: var(--sage);
+    color: #2f4d24;
+    transform: scale(1.03);
+  }
+  .quest-hint {
+    font-size: 13px;
+    line-height: 1.32;
+    color: var(--ink);
+  }
+  .quest-hint em { font-style: italic; color: var(--accent-dark); font-weight: 700; }
+
+  /* Top-Right Paper Action Buttons */
+  .hud-right {
+    position: fixed;
+    top: max(12px, env(safe-area-inset-top));
+    right: max(12px, env(safe-area-inset-right));
+    z-index: 20;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  .paper-btn {
+    appearance: none;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 7px 11px;
+    border-radius: 9px;
+    border: 1.8px solid rgba(61, 40, 26, 0.72);
+    background: var(--page);
+    color: var(--ink);
+    box-shadow: inset 1.5px 1.5px 0 var(--page-light), 0 4px 10px var(--shadow);
+    transition: transform 0.14s ease, background 0.14s ease;
+  }
+  .paper-btn:hover { background: var(--page-light); transform: translateY(-1px); }
+  .paper-btn:active { transform: translateY(1px); }
+  .paper-btn.primary {
+    background: var(--accent);
+    color: var(--page-light);
+    border-color: #6b251d;
+    box-shadow: inset 1.5px 1.5px 0 rgba(255, 240, 224, 0.35), 0 4px 12px var(--shadow);
+  }
+  .paper-btn.primary:hover { background: #d45547; }
+  .paper-btn.active { background: #e3ecd2; border-color: var(--sage); }
+  .paper-btn.muted { opacity: 0.65; }
+  .count-pill {
+    display: inline-block;
+    margin-left: 4px;
+    padding: 1px 6px;
+    border-radius: 99px;
+    background: var(--accent);
+    color: var(--page-light);
+    font-size: 11px;
+  }
+
+  /* Subtle Start Hint */
+  .start-hint {
+    position: fixed;
+    left: 50%;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    z-index: 15;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(61, 40, 26, 0.66);
+    color: var(--page-light);
+    font-family: Georgia, serif;
+    font-size: 13px;
+    letter-spacing: 0.03em;
+    pointer-events: none;
+    transition: opacity 1.1s ease;
+    white-space: nowrap;
+  }
+  .start-hint.fade { opacity: 0; }
+
+  /* World-Space Floating Prompt Pill */
+  .floating-prompt {
+    position: fixed;
+    z-index: 16;
+    transform: translate(-50%, -100%);
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: var(--page-light);
+    border: 1.8px solid rgba(61, 40, 26, 0.78);
+    box-shadow: 0 4px 12px var(--shadow);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    white-space: nowrap;
+  }
+  .floating-prompt.show {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .floating-prompt:hover { transform: translate(-50%, -106%); background: #fff9eb; }
+
+  /* Word Discovery Cut-Paper Card */
+  .word-card {
+    position: fixed;
+    left: 50%;
+    bottom: max(18px, env(safe-area-inset-bottom));
+    z-index: 25;
+    width: min(410px, calc(100vw - 24px));
+    padding: 12px 15px;
+    transform: translate(-50%, 140%) rotate(-1.2deg);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.38s cubic-bezier(0.2, 0.9, 0.3, 1.08), opacity 0.28s ease;
+  }
+  .word-card.open {
+    transform: translate(-50%, 0) rotate(0deg);
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .word-top {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  }
+  .word-emoji {
+    font-size: 34px;
+    line-height: 1;
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    background: var(--page-light);
+    border: 1.5px solid rgba(61, 40, 26, 0.28);
+    border-radius: 10px;
+    flex-shrink: 0;
+  }
+  .word-main { flex: 1; min-width: 0; }
+  .word-en {
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .new-badge {
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 99px;
+    background: var(--gold);
+    color: var(--ink);
+    letter-spacing: 0.05em;
+  }
+  .word-pattern {
+    font-size: 13.5px;
+    color: var(--ink-soft);
+    margin-top: 2px;
+  }
+  .word-tr {
+    margin-top: 5px;
+    font-size: 12.5px;
+    font-style: italic;
+    color: var(--accent-dark);
+  }
+  .word-controls {
+    display: flex;
+    gap: 6px;
+    margin-top: 9px;
+    justify-content: flex-end;
+  }
+
+  /* NPC Storybook Dialogue Sheet */
+  .dialogue-sheet {
+    position: fixed;
+    left: 50%;
+    bottom: max(18px, env(safe-area-inset-bottom));
+    z-index: 30;
+    width: min(520px, calc(100vw - 24px));
+    padding: 15px 18px 16px;
+    transform: translate(-50%, 145%) rotate(-1.5deg);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.06), opacity 0.25s ease;
+  }
+  .dialogue-sheet.open {
+    transform: translate(-50%, 0) rotate(0deg);
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .dlg-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 9px;
+  }
+  .dlg-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--page-light);
+    border: 2px solid rgba(61, 40, 26, 0.65);
+    display: grid;
+    place-items: center;
+    font-size: 24px;
+    flex-shrink: 0;
+  }
+  .dlg-name {
+    font-family: Georgia, serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--accent-dark);
+    flex: 1;
+  }
+  .dlg-text {
+    font-size: 16px;
+    line-height: 1.48;
+    margin-bottom: 8px;
+  }
+  .hl-prep {
+    display: inline-block;
+    padding: 0 6px;
+    border-radius: 6px;
+    background: #f5df9c;
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .dlg-tr {
+    font-size: 13px;
+    font-style: italic;
+    color: var(--accent-dark);
+    background: rgba(250, 243, 228, 0.72);
+    padding: 6px 9px;
+    border-radius: 7px;
+    margin-bottom: 10px;
+  }
+  .dlg-choices {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-bottom: 6px;
+  }
+  .paper-choice {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    text-align: left;
+    padding: 9px 12px;
+    border-radius: 9px;
+    border: 1.8px solid rgba(61, 40, 26, 0.55);
+    background: var(--page-light);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 15px;
+    cursor: pointer;
+    box-shadow: 0 3px 8px rgba(48, 30, 14, 0.14);
+    transition: transform 0.14s ease, border-color 0.14s ease;
+  }
+  .paper-choice:hover { transform: translateX(3px); border-color: var(--accent); background: #fffbf0; }
+  .choice-icon { font-size: 22px; }
+  .choice-text { flex: 1; }
+  .choice-say {
+    font-size: 16px;
+    padding: 3px 7px;
+    border-radius: 7px;
+    background: rgba(61, 40, 26, 0.08);
+  }
+  .choice-say:hover { background: rgba(196, 76, 63, 0.18); }
+  .dlg-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  @keyframes wiggle {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+  .wiggle { animation: wiggle 0.32s ease; border-color: var(--accent); }
+
+  /* Full Paper Sheet Overlay (Sticker Album & Grand Finale) */
+  .sheet-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: rgba(34, 22, 12, 0.48);
+    display: grid;
+    place-items: center;
+    padding: 16px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+  .sheet-overlay.open { opacity: 1; pointer-events: auto; }
+  .album-modal {
+    width: min(680px, 100%);
+    max-height: min(86dvh, 640px);
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transform: translateY(22px) rotate(-0.8deg);
+    transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.05);
+  }
+  .sheet-overlay.open .album-modal { transform: translateY(0) rotate(0deg); }
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border-bottom: 1.5px solid rgba(61, 40, 26, 0.2);
+    padding-bottom: 9px;
+  }
+  .modal-title {
+    font-family: Georgia, serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--accent-dark);
+  }
+  .modal-sub { font-size: 13px; color: var(--ink-soft); }
+  .album-grid {
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+    gap: 9px;
+    padding-right: 4px;
+  }
+  .sticker-cell {
+    font-family: inherit;
+    text-align: center;
+    padding: 10px 8px;
+    border-radius: 9px;
+    border: 1.6px solid rgba(61, 40, 26, 0.35);
+    background: var(--page-light);
+    color: var(--ink);
+    cursor: pointer;
+    transition: transform 0.14s ease;
+  }
+  .sticker-cell.found:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .sticker-cell.blind {
+    opacity: 0.38;
+    border-style: dashed;
+    background: rgba(242, 230, 206, 0.55);
+    cursor: default;
+  }
+  .st-emoji { font-size: 28px; margin-bottom: 4px; }
+  .st-en { font-size: 13px; font-weight: 800; }
+  .st-tr { font-size: 11px; color: var(--ink-soft); margin-top: 2px; }
+  .st-say { font-size: 11px; color: var(--accent-dark); font-weight: 700; margin-top: 4px; }
+
+  .finale-list {
+    list-style: none;
+    padding: 0;
+    margin: 4px 0 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .finale-list li {
+    background: var(--page-light);
+    border: 1.5px solid rgba(61, 40, 26, 0.22);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 15px;
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three.module.min.js",
+    "papercraft/": "./"
+  }
+}
+</script>
+</head>
+<body>
+
+  <!-- Top-Left: Picnic Story Checklist -->
+  <div class="hud-left">
+    <div class="paper-sheet quest-ribbon">
+      <div class="brand-row">
+        <span class="brand-title">Ceyling · Milo's Paper Village</span>
+        <span class="brand-sub">The Missing Picnic</span>
+      </div>
+      <div class="checklist">
+        <span class="chip" id="chip-basket">🧺 Basket</span>
+        <span class="chip" id="chip-bread">🍞 Bread</span>
+        <span class="chip" id="chip-apples">🍎 Apples <span class="chip-val">0/3</span></span>
+      </div>
+      <div class="quest-hint" id="quest-hint">👋 Tap villagers &amp; objects to explore in <strong>English</strong>!</div>
+      <div style="margin-top: 7px;">
+        <button class="paper-btn primary" id="picnic-go-btn" hidden>🎉 Walk to the Picnic!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top-Right: Cut-Paper Utility Buttons -->
+  <div class="hud-right">
+    <button class="paper-btn" id="btn-album">📖 Words <span class="count-pill" id="word-count">0/14</span></button>
+    <button class="paper-btn" id="btn-voice">🔊 Voice</button>
+    <button class="paper-btn" id="btn-music">🎵 Music</button>
+    <button class="paper-btn" id="btn-fold">📖 Fold</button>
+  </div>
+
+  <!-- Floating World Prompt over Nearest NPC / Item -->
+  <button class="floating-prompt" id="floating-prompt"></button>
+
+  <!-- Subtle Fading Control Hint -->
+  <div class="start-hint" id="start-hint">Tap anywhere to walk · Tap objects &amp; villagers to learn English · Drag to peek around</div>
+
+  <!-- Cut-Paper Word Discovery Card -->
+  <div class="paper-sheet word-card" id="word-card">
+    <div class="word-top">
+      <div class="word-emoji" id="word-emoji">🍎</div>
+      <div class="word-main">
+        <div class="word-en" id="word-en">a red apple</div>
+        <div class="word-pattern" id="word-pattern">I see a red apple!</div>
+        <div class="word-tr" id="word-tr" hidden>kırmızı bir elma</div>
+      </div>
+    </div>
+    <div class="word-controls">
+      <button class="paper-btn" id="word-speak-btn">🔊 Listen</button>
+      <button class="paper-btn" id="word-tr-btn">💡 Türkçe</button>
+      <button class="paper-btn" id="word-close-btn">✓</button>
+    </div>
+  </div>
+
+  <!-- Storybook NPC Dialogue Sheet -->
+  <div class="paper-sheet dialogue-sheet" id="dialogue-sheet">
+    <div class="dlg-header">
+      <div class="dlg-avatar" id="dlg-avatar">🐱</div>
+      <div class="dlg-name" id="dlg-name">Pip the Cat</div>
+      <button class="paper-btn" id="dlg-speak-btn" title="Listen again">🔊</button>
+      <button class="paper-btn" id="dlg-tr-btn" title="Turkish hint">💡 TR</button>
+    </div>
+    <div class="dlg-text" id="dlg-text"></div>
+    <div class="dlg-tr" id="dlg-tr" hidden></div>
+    <div class="dlg-choices" id="dlg-choices"></div>
+    <div class="dlg-actions" id="dlg-actions"></div>
+  </div>
+
+  <!-- Paper Sticker Album Modal -->
+  <div class="sheet-overlay" id="album-overlay">
+    <div class="paper-sheet album-modal">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title">📖 My Paper Word Album</div>
+          <div class="modal-sub" id="album-progress">0 of 14 stickers collected</div>
+        </div>
+        <button class="paper-btn" id="album-close">✕ Close</button>
+      </div>
+      <div class="album-grid" id="album-grid"></div>
+    </div>
+  </div>
+
+  <!-- Grand Finale Picnic Celebration Modal -->
+  <div class="sheet-overlay" id="finale-overlay">
+    <div class="paper-sheet album-modal" style="max-width: 490px;">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title">🎉 Hooray! Picnic Time!</div>
+          <div class="modal-sub">You completed Milo's Paper Village!</div>
+        </div>
+      </div>
+      <div style="font-size: 14.5px; line-height: 1.45;">
+        Look at the English patterns you used today:
+      </div>
+      <ul class="finale-list" id="finale-words"></ul>
+      <div class="dlg-actions">
+        <button class="paper-btn" id="finale-replay">↻ Play Again</button>
+        <button class="paper-btn primary" id="finale-explore">🌿 Keep Exploring</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./scene.js"></script>
+</body>
+</html>
