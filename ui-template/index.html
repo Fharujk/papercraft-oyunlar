@@ -23,6 +23,31 @@
   .ico-xl { width: 38px; height: 38px; }
   .ico-seal { width: 52px; height: 52px; }
 
+  /* Real handcrafted die-cut papercraft sticker images */
+  .stk-img {
+    display: block;
+    object-fit: contain;
+    pointer-events: none;
+    filter: drop-shadow(0 2px 2px rgba(48, 30, 14, 0.24));
+  }
+  .cy-slot { width: 44px; height: 44px; }
+  .cy-slot .stk-img { width: 36px; height: 36px; opacity: 1; filter: brightness(0) sepia(0.6) opacity(0.26); transition: filter 0.2s ease, transform 0.2s ease; }
+  .cy-slot.filled .stk-img { filter: drop-shadow(0 1px 2px rgba(48, 30, 14, 0.28)); }
+  .cy-pocket-tip .stk-img { width: 22px; height: 22px; }
+  .cy-binder-wrap { width: min(860px, 100%); max-height: min(88dvh, 600px); }
+  .cy-binder-right .cy-sticker-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .cy-st-ico { height: 60px; margin-bottom: 4px; }
+  .cy-sticker .stk-img { width: 58px; height: 58px; }
+  .cy-sticker.blind { opacity: 0.85; }
+  .cy-sticker.blind .stk-img { filter: brightness(0) sepia(0.55) opacity(0.18); }
+  .cy-pattern-btn .stk-img { width: 34px; height: 34px; }
+  .cy-meta-pill .stk-img { width: 20px; height: 20px; }
+  .cy-earn-badge .stk-img { width: 20px; height: 20px; }
+  .cy-sticker { padding: 8px 5px 8px; }
+  @media (max-width: 720px) {
+    .cy-binder-right .cy-sticker-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+
   /* Backdrop using real Ceyling papercraft diorama image */
   .backdrop {
     position: fixed;
@@ -134,7 +159,7 @@
       <p class="cy-splash-desc">Kağıt köyde Milo ile gez, sevimli köylülere İngilizce yardım et ve 15 çıkartma kelimesini toplayarak pikniği başlat!</p>
       <div class="cy-splash-meta">
         <span class="cy-meta-pill"><svg class="ico ico-sm"><use href="#ico-star"/></svg> 3 Görev</span>
-        <span class="cy-meta-pill"><svg class="ico ico-sm"><use href="#ico-owl"/></svg> Dinle &amp; Bul</span>
+        <span class="cy-meta-pill"><img class="stk-img" src="../assets/stickers/lulu_owl.png" alt=""> Dinle &amp; Bul</span>
         <span class="cy-meta-pill"><svg class="ico ico-sm"><use href="#ico-book"/></svg> 15 Kelime</span>
       </div>
       <div class="cy-splash-actions">
@@ -154,23 +179,23 @@
         <div class="cy-world-badge" title="Dünya 1">1</div>
         <div class="cy-pockets">
           <div class="cy-slot filled" title="Basket bulundu!">
-            <svg class="ico ico-md cy-slot-ico"><use href="#ico-basket"/></svg>
+            <img class="stk-img" src="../assets/stickers/picnic_basket.png" alt="Basket">
           </div>
           <div class="cy-slot filled" title="Bread bulundu!">
-            <svg class="ico ico-md cy-slot-ico"><use href="#ico-bread"/></svg>
+            <img class="stk-img" src="../assets/stickers/warm_bread.png" alt="Bread">
           </div>
           <div class="cy-slot" title="3 elma bul">
-            <svg class="ico ico-md cy-slot-ico"><use href="#ico-apple"/></svg>
+            <img class="stk-img" src="../assets/stickers/red_apple.png" alt="Apples">
             <span class="cy-slot-count">2/3</span>
           </div>
           <div class="cy-slot owl-slot" title="Lulu Dinle & Bul">
-            <svg class="ico ico-md cy-slot-ico"><use href="#ico-owl"/></svg>
+            <img class="stk-img" src="../assets/stickers/lulu_owl.png" alt="Owl">
             <span class="cy-slot-count">0/3</span>
           </div>
         </div>
       </div>
       <div class="cy-pocket-tip">
-        <svg class="ico ico-sm"><use href="#ico-apple"/></svg>
+        <img class="stk-img" src="../assets/stickers/red_apple.png" alt="">
         <span>Find <strong>1 more red apple</strong> behind the orchard tree!</span>
       </div>
     </div>
@@ -232,16 +257,16 @@
         <h2 class="cy-finale-heading">Hooray!<br>Picnic Time!</h2>
         <div style="font-size:13px; color:var(--cy-ink-soft)">Milo's Paper Village tamamlandı!</div>
         <div class="cy-badge-strip">
-          <span class="cy-earn-badge"><svg class="ico ico-sm"><use href="#ico-owl"/></svg> Owl Badge 3/3</span>
+          <span class="cy-earn-badge"><img class="stk-img" src="../assets/stickers/lulu_owl.png" alt=""> Owl Badge 3/3</span>
           <span class="cy-earn-badge" style="border-color:var(--cy-sage); color:var(--cy-sage)"><svg class="ico ico-sm"><use href="#ico-book"/></svg> 15/15 Kelime</span>
         </div>
       </div>
       <div class="cy-finale-right">
         <div style="font-family:Georgia,serif; font-size:15px; font-weight:700; color:var(--cy-accent-dark)">Bugün Öğrendiğin İngilizce Kalıplar (Dokun &amp; Dinle)</div>
         <ul class="cy-pattern-list">
-          <li><button class="cy-pattern-btn" data-say="The blue ball is under the bridge!"><svg class="ico ico-md"><use href="#ico-ball"/></svg><span style="flex:1"><strong>under</strong> the bridge — <em>a blue ball</em></span><svg class="ico ico-sm"><use href="#ico-speaker"/></svg></button></li>
-          <li><button class="cy-pattern-btn" data-say="Can I have a warm bread, please?"><svg class="ico ico-md"><use href="#ico-bread"/></svg><span style="flex:1"><strong>Can I have</strong> a warm bread, <strong>please</strong>?</span><svg class="ico ico-sm"><use href="#ico-speaker"/></svg></button></li>
-          <li><button class="cy-pattern-btn" data-say="Three red apples behind the tall tree!"><svg class="ico ico-md"><use href="#ico-apple"/></svg><span style="flex:1"><strong>three red apples</strong> — <em>behind the tree</em></span><svg class="ico ico-sm"><use href="#ico-speaker"/></svg></button></li>
+          <li><button class="cy-pattern-btn" data-say="The blue ball is under the bridge!"><img class="stk-img" src="../assets/stickers/blue_ball.png" alt=""><span style="flex:1"><strong>under</strong> the bridge — <em>a blue ball</em></span><svg class="ico ico-sm"><use href="#ico-speaker"/></svg></button></li>
+          <li><button class="cy-pattern-btn" data-say="Can I have a warm bread, please?"><img class="stk-img" src="../assets/stickers/warm_bread.png" alt=""><span style="flex:1"><strong>Can I have</strong> a warm bread, <strong>please</strong>?</span><svg class="ico ico-sm"><use href="#ico-speaker"/></svg></button></li>
+          <li><button class="cy-pattern-btn" data-say="Three red apples behind the tall tree!"><img class="stk-img" src="../assets/stickers/red_apple.png" alt=""><span style="flex:1"><strong>three red apples</strong> — <em>behind the tree</em></span><svg class="ico ico-sm"><use href="#ico-speaker"/></svg></button></li>
         </ul>
         <div class="cy-parent-note">
           <div class="cy-parent-title"><svg class="ico ico-sm"><use href="#ico-bulb"/></svg><span>Evde / Sınıfta 10 Saniyelik Pratik</span></div>
@@ -267,18 +292,18 @@
 
 <script>
   const SAMPLE_WORDS = [
-    { en: 'a red apple', tr: 'kırmızı bir elma', cat: 'Food', ico: 'ico-apple', found: true },
-    { en: 'a warm bread', tr: 'sıcak bir ekmek', cat: 'Food', ico: 'ico-bread', found: true },
-    { en: 'a picnic basket', tr: 'piknik sepeti', cat: 'Food', ico: 'ico-basket', found: false },
-    { en: 'a sleepy cat', tr: 'uykulu bir kedi', cat: 'Animals', ico: 'ico-cat', found: true },
-    { en: 'a wise owl', tr: 'bilge bir baykuş', cat: 'Animals', ico: 'ico-owl', found: true },
-    { en: 'a yellow house', tr: 'sarı bir ev', cat: 'Places', ico: 'ico-house', found: true },
-    { en: 'a bakery', tr: 'bir fırın', cat: 'Places', ico: 'ico-bakery', found: false },
-    { en: 'a wooden bridge', tr: 'ahşap bir köprü', cat: 'Places', ico: 'ico-bridge', found: true },
-    { en: 'a blue boat', tr: 'mavi bir kayık', cat: 'Places', ico: 'ico-boat', found: false },
-    { en: 'a tall tree', tr: 'uzun bir ağaç', cat: 'Nature', ico: 'ico-tree', found: true },
-    { en: 'a flower bush', tr: 'çiçekli çalı', cat: 'Nature', ico: 'ico-flower', found: false },
-    { en: 'a blue ball', tr: 'mavi bir top', cat: 'Nature', ico: 'ico-ball', found: false },
+    { en: 'a red apple', tr: 'kırmızı bir elma', cat: 'Food', img: 'red_apple', found: true },
+    { en: 'a warm bread', tr: 'sıcak bir ekmek', cat: 'Food', img: 'warm_bread', found: true },
+    { en: 'a picnic basket', tr: 'piknik sepeti', cat: 'Food', img: 'picnic_basket', found: false },
+    { en: 'a sleepy cat', tr: 'uykulu bir kedi', cat: 'Animals', img: 'sleepy_cat', found: true },
+    { en: 'a wise owl', tr: 'bilge bir baykuş', cat: 'Animals', img: 'lulu_owl', found: true },
+    { en: 'a yellow house', tr: 'sarı bir ev', cat: 'Places', img: 'yellow_house', found: true },
+    { en: 'a bakery', tr: 'bir fırın', cat: 'Places', img: 'bakery', found: false },
+    { en: 'a wooden bridge', tr: 'ahşap bir köprü', cat: 'Places', img: 'wooden_bridge', found: true },
+    { en: 'a blue boat', tr: 'mavi bir kayık', cat: 'Places', img: 'blue_boat', found: false },
+    { en: 'a tall tree', tr: 'uzun bir ağaç', cat: 'Nature', img: 'tall_tree', found: true },
+    { en: 'a flower bush', tr: 'çiçekli çalı', cat: 'Nature', img: 'flower_bush', found: false },
+    { en: 'a blue ball', tr: 'mavi bir top', cat: 'Nature', img: 'blue_ball', found: false },
   ];
 
   function say(text) {
@@ -296,7 +321,7 @@
     document.getElementById('binder-cat-label').textContent = cat === 'All' ? 'All Stickers' : `${cat} Stickers`;
     grid.innerHTML = list.map((w) => `
       <button type="button" class="cy-sticker ${w.found ? '' : 'blind'}" ${w.found ? `data-say="${w.en}"` : 'disabled'}>
-        <div class="cy-st-ico"><svg class="ico ico-xl"><use href="#${w.ico}"/></svg></div>
+        <div class="cy-st-ico"><img class="stk-img" src="../assets/stickers/${w.img}.png" alt="${w.found ? w.en : ''}"></div>
         <div class="cy-st-en">${w.found ? w.en : '? ? ?'}</div>
         <div class="cy-st-tr">${w.found ? w.tr : w.cat}</div>
       </button>
