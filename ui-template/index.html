@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ceyling — Papercraft UI Şablonu v3 (Önizleme)</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./ceyling-ui.css">
+<style>
+  * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
+  html, body {
+    margin: 0; width: 100%; height: 100dvh; overflow: hidden;
+    font-family: 'Trebuchet MS', 'Nunito', system-ui, sans-serif;
+    background: #d5d9b6;
+    color: var(--cy-ink);
+  }
+  .svg-sprite { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
+  .ico { width: 18px; height: 18px; flex-shrink: 0; display: inline-block; vertical-align: middle; }
+  .ico-sm { width: 15px; height: 15px; }
+  .ico-md { width: 22px; height: 22px; }
+  .ico-lg { width: 32px; height: 32px; }
+  .ico-xl { width: 38px; height: 38px; }
+  .ico-seal { width: 52px; height: 52px; }
+
+  /* Backdrop using real Ceyling papercraft diorama image */
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    background: url("../assets/atlas/world-milo_village.jpg") center/cover no-repeat;
+  }
+  .backdrop::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, transparent 42%, rgba(48, 30, 14, 0.25) 100%);
+    pointer-events: none;
+  }
+
+  /* Top-Right compact utility bar (shown on HUD screen) */
+  .demo-hud-right {
+    position: fixed;
+    top: max(12px, env(safe-area-inset-top));
+    right: max(12px, env(safe-area-inset-right));
+    z-index: 25;
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .count-pill {
+    padding: 1px 6px;
+    border-radius: 99px;
+    background: var(--cy-accent);
+    color: var(--cy-core);
+    font-size: 11px;
+    font-weight: 800;
+  }
+
+  /* Discreet bottom switcher for previewing all 4 template screens */
+  .switcher {
+    position: fixed;
+    left: 50%;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    z-index: 80;
+    display: flex;
+    gap: 5px;
+    padding: 5px 7px;
+    border-radius: 999px;
+    background: rgba(61, 40, 26, 0.84);
+    box-shadow: 0 6px 18px rgba(24, 12, 6, 0.42);
+    max-width: calc(100vw - 16px);
+    overflow-x: auto;
+  }
+  .sw-btn {
+    appearance: none;
+    border: none;
+    cursor: pointer;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: transparent;
+    color: #efe0c2;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .sw-btn.active {
+    background: #efe0c2;
+    color: #3d281a;
+  }
+  body.clean-shot .switcher { display: none; }
+</style>
+</head>
+<body>
+
+  <!-- Cut-Paper SVG Icon Sprite -->
+  <svg class="svg-sprite" aria-hidden="true">
+    <defs>
+      <symbol id="ico-play" viewBox="0 0 40 40"><polygon points="12,8 32,20 12,32" fill="currentColor" stroke="#3d281a" stroke-width="2" stroke-linejoin="round"/></symbol>
+      <symbol id="ico-atlas" viewBox="0 0 40 40"><path d="M5 9 L19 12 L19 33 L5 30 Z" fill="#efe0c2" stroke="#3d281a" stroke-width="2.2" stroke-linejoin="round"/><path d="M35 9 L21 12 L21 33 L35 30 Z" fill="#e2cfa9" stroke="#3d281a" stroke-width="2.2" stroke-linejoin="round"/><circle cx="12" cy="20" r="3" fill="#a8422d"/></symbol>
+      <symbol id="ico-book" viewBox="0 0 40 40"><rect x="7" y="6" width="26" height="28" rx="3" fill="#a8422d" stroke="#3d281a" stroke-width="2.2"/><rect x="11" y="6" width="22" height="28" rx="2" fill="#f4ead6" stroke="#3d281a" stroke-width="2"/><line x1="16" y1="15" x2="28" y2="15" stroke="#a8422d" stroke-width="2.2" stroke-linecap="round"/><line x1="16" y1="22" x2="26" y2="22" stroke="#3d281a" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="ico-speaker" viewBox="0 0 40 40"><path d="M7 15 H14 L23 8 V32 L14 25 H7 Z" fill="#d59f3c" stroke="#3d281a" stroke-width="2.2" stroke-linejoin="round"/><path d="M28 14 Q32 20 28 26" fill="none" stroke="#3d281a" stroke-width="2.4" stroke-linecap="round"/></symbol>
+      <symbol id="ico-music" viewBox="0 0 40 40"><path d="M16 28 V11 L32 7 V24" fill="none" stroke="#3d281a" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="12.5" cy="29" rx="5" ry="4" fill="#a8422d" stroke="#3d281a" stroke-width="2"/><ellipse cx="28.5" cy="25" rx="5" ry="4" fill="#d59f3c" stroke="#3d281a" stroke-width="2"/></symbol>
+      <symbol id="ico-star" viewBox="0 0 40 40"><polygon points="20,4 24.8,14.2 36,15.6 27.6,23.2 29.8,34.4 20,28.8 10.2,34.4 12.4,23.2 4,15.6 15.2,14.2" fill="#d59f3c" stroke="#3d281a" stroke-width="2.2" stroke-linejoin="round"/></symbol>
+      <symbol id="ico-bulb" viewBox="0 0 40 40"><path d="M13 24 C10 21 10 11 20 11 C30 11 30 21 27 24 L25 28 H15 Z" fill="#f2da92" stroke="#3d281a" stroke-width="2.2"/><rect x="16" y="28" width="8" height="4" rx="1.5" fill="#cfb890" stroke="#3d281a" stroke-width="2"/></symbol>
+      <symbol id="ico-close" viewBox="0 0 40 40"><line x1="10" y1="10" x2="30" y2="30" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><line x1="30" y1="10" x2="10" y2="30" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></symbol>
+      <symbol id="ico-basket" viewBox="0 0 40 40"><path d="M12 18 C12 8 28 8 28 18" fill="none" stroke="#6e3f28" stroke-width="3"/><polygon points="7,18 33,18 30,33 10,33" fill="#d59f3c" stroke="#3d281a" stroke-width="2.2" stroke-linejoin="round"/><rect x="6" y="16" width="28" height="4" rx="2" fill="#a8422d" stroke="#3d281a" stroke-width="1.8"/></symbol>
+      <symbol id="ico-bread" viewBox="0 0 40 40"><path d="M6 25 C6 14 13 11 20 11 C27 11 34 14 34 25 C34 29 31 31 20 31 C9 31 6 29 6 25 Z" fill="#d99748" stroke="#3d281a" stroke-width="2.2"/><path d="M13 16 L17 22 M20 14 L23 21 M27 16 L29 22" stroke="#f4ead6" stroke-width="2.2" stroke-linecap="round"/></symbol>
+      <symbol id="ico-apple" viewBox="0 0 40 40"><path d="M20 13 C14 10 8 15 9 23 C10 31 16 35 20 33 C24 35 30 31 31 23 C32 15 26 10 20 13 Z" fill="#c94435" stroke="#3d281a" stroke-width="2.2"/><ellipse cx="25" cy="9" rx="4.5" ry="2.5" transform="rotate(-22 25 9)" fill="#639649" stroke="#3d281a" stroke-width="1.6"/></symbol>
+      <symbol id="ico-owl" viewBox="0 0 40 40"><ellipse cx="20" cy="22" rx="11.5" ry="13" fill="#2f6c69" stroke="#3d281a" stroke-width="2.2"/><ellipse cx="20" cy="27" rx="7" ry="6" fill="#f4ead6"/><circle cx="15.5" cy="17.5" r="4" fill="#fbf6ea" stroke="#3d281a" stroke-width="1.8"/><circle cx="24.5" cy="17.5" r="4" fill="#fbf6ea" stroke="#3d281a" stroke-width="1.8"/><circle cx="15.5" cy="17.5" r="1.7" fill="#3d281a"/><circle cx="24.5" cy="17.5" r="1.7" fill="#3d281a"/><polygon points="18,20 22,20 20,24" fill="#d59f3c" stroke="#3d281a" stroke-width="1.4"/></symbol>
+      <symbol id="ico-ball" viewBox="0 0 40 40"><circle cx="20" cy="20" r="14" fill="#4678a0" stroke="#3d281a" stroke-width="2.2"/><path d="M9 14 Q20 21 31 14" fill="none" stroke="#f4ead6" stroke-width="3" stroke-linecap="round"/></symbol>
+      <symbol id="ico-cat" viewBox="0 0 40 40"><polygon points="10,16 11,7 18,12" fill="#e08a42" stroke="#3d281a" stroke-width="2"/><polygon points="30,16 29,7 22,12" fill="#e08a42" stroke="#3d281a" stroke-width="2"/><circle cx="20" cy="22" r="11" fill="#e69a55" stroke="#3d281a" stroke-width="2.2"/><circle cx="16" cy="20" r="1.8" fill="#3d281a"/><circle cx="24" cy="20" r="1.8" fill="#3d281a"/></symbol>
+      <symbol id="ico-house" viewBox="0 0 40 40"><rect x="9" y="18" width="22" height="16" fill="#eed07d" stroke="#3d281a" stroke-width="2.2"/><polygon points="5,19 20,7 35,19" fill="#a8422d" stroke="#3d281a" stroke-width="2.2" stroke-linejoin="round"/></symbol>
+      <symbol id="ico-bridge" viewBox="0 0 40 40"><path d="M5 24 Q20 11 35 24 V31 H28 C27 24 13 24 12 31 H5 Z" fill="#b88454" stroke="#3d281a" stroke-width="2.2"/></symbol>
+      <symbol id="ico-boat" viewBox="0 0 40 40"><polygon points="20,6 20,23 32,23" fill="#fbf6ea" stroke="#3d281a" stroke-width="2"/><polygon points="7,24 33,24 29,32 11,32" fill="#4678a0" stroke="#3d281a" stroke-width="2.2"/></symbol>
+      <symbol id="ico-tree" viewBox="0 0 40 40"><rect x="17" y="23" width="6" height="12" fill="#6e3f28" stroke="#3d281a" stroke-width="2"/><circle cx="20" cy="15" r="10" fill="#66944f" stroke="#3d281a" stroke-width="2.2"/></symbol>
+      <symbol id="ico-flower" viewBox="0 0 40 40"><path d="M8 29 Q20 18 32 29 Z" fill="#66944f" stroke="#3d281a" stroke-width="2"/><circle cx="15" cy="17" r="4" fill="#e88c82" stroke="#3d281a" stroke-width="1.6"/><circle cx="25" cy="17" r="4" fill="#f2da92" stroke="#3d281a" stroke-width="1.6"/><circle cx="20" cy="18" r="3.5" fill="#d59f3c" stroke="#3d281a" stroke-width="1.6"/></symbol>
+      <symbol id="ico-bakery" viewBox="0 0 40 40"><rect x="8" y="16" width="24" height="18" rx="1.5" fill="#f4ead6" stroke="#3d281a" stroke-width="2.2"/><polygon points="5,17 9,9 31,9 35,17" fill="#a8422d" stroke="#3d281a" stroke-width="2.2"/></symbol>
+    </defs>
+  </svg>
+
+  <div class="backdrop"></div>
+
+  <!-- 1. SCREEN: Title Splash Curtain -->
+  <section class="cy-splash-overlay" id="scr-splash">
+    <div class="cy-sheet cy-splash-card">
+      <div class="cy-splash-ribbon">2. Sınıf · Dünya 1 · MEB Ünite 5–6–9</div>
+      <span class="cy-pin-corner tl"></span><span class="cy-pin-corner tr"></span>
+      <span class="cy-pin-corner bl"></span><span class="cy-pin-corner br"></span>
+      <h1 class="cy-splash-title">Milo's Paper Village</h1>
+      <p class="cy-splash-sub">The Missing Picnic · Kayıp Piknik</p>
+      <p class="cy-splash-desc">Kağıt köyde Milo ile gez, sevimli köylülere İngilizce yardım et ve 15 çıkartma kelimesini toplayarak pikniği başlat!</p>
+      <div class="cy-splash-meta">
+        <span class="cy-meta-pill"><svg class="ico ico-sm"><use href="#ico-star"/></svg> 3 Görev</span>
+        <span class="cy-meta-pill"><svg class="ico ico-sm"><use href="#ico-owl"/></svg> Dinle &amp; Bul</span>
+        <span class="cy-meta-pill"><svg class="ico ico-sm"><use href="#ico-book"/></svg> 15 Kelime</span>
+      </div>
+      <div class="cy-splash-actions">
+        <button class="cy-btn primary lg" id="btn-splash-play">
+          <svg class="ico"><use href="#ico-play"/></svg>
+          <span>PLAY · BAŞLA</span>
+        </button>
+      </div>
+      <div class="cy-splash-note">İlk dokunuşta İngilizce seslendirme ve müzik otomatik açılır.</div>
+    </div>
+  </section>
+
+  <!-- 2. SCREEN: Compact Pocket HUD -->
+  <section id="scr-hud" hidden>
+    <div class="cy-pocket-hud">
+      <div class="cy-pocket-bar">
+        <div class="cy-world-badge" title="Dünya 1">1</div>
+        <div class="cy-pockets">
+          <div class="cy-slot filled" title="Basket bulundu!">
+            <svg class="ico ico-md cy-slot-ico"><use href="#ico-basket"/></svg>
+          </div>
+          <div class="cy-slot filled" title="Bread bulundu!">
+            <svg class="ico ico-md cy-slot-ico"><use href="#ico-bread"/></svg>
+          </div>
+          <div class="cy-slot" title="3 elma bul">
+            <svg class="ico ico-md cy-slot-ico"><use href="#ico-apple"/></svg>
+            <span class="cy-slot-count">2/3</span>
+          </div>
+          <div class="cy-slot owl-slot" title="Lulu Dinle & Bul">
+            <svg class="ico ico-md cy-slot-ico"><use href="#ico-owl"/></svg>
+            <span class="cy-slot-count">0/3</span>
+          </div>
+        </div>
+      </div>
+      <div class="cy-pocket-tip">
+        <svg class="ico ico-sm"><use href="#ico-apple"/></svg>
+        <span>Find <strong>1 more red apple</strong> behind the orchard tree!</span>
+      </div>
+    </div>
+
+    <div class="demo-hud-right">
+      <button class="cy-btn sm"><svg class="ico ico-sm"><use href="#ico-atlas"/></svg><span>Atlas</span></button>
+      <button class="cy-btn sm" id="btn-open-binder"><svg class="ico ico-sm"><use href="#ico-book"/></svg><span>Words</span><span class="count-pill">7/12</span></button>
+      <button class="cy-btn sm"><svg class="ico ico-sm"><use href="#ico-speaker"/></svg><span>Voice</span></button>
+      <button class="cy-btn sm"><svg class="ico ico-sm"><use href="#ico-music"/></svg><span>Music</span></button>
+    </div>
+  </section>
+
+  <!-- 3. SCREEN: Tabbed Scrapbook Word Binder -->
+  <section class="cy-modal-backdrop" id="scr-binder" hidden>
+    <div class="cy-binder-wrap">
+      <div class="cy-binder">
+        <aside class="cy-binder-left">
+          <h2 class="cy-binder-title">Word Album<br>Defterim</h2>
+          <div class="cy-binder-sub">Milo's Paper Village · 2. Sınıf</div>
+          <div>
+            <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:800; margin-bottom:5px;">
+              <span>Toplanan</span><span id="binder-ratio">7 / 12</span>
+            </div>
+            <div class="cy-progress-meter"><div class="cy-progress-fill" id="binder-fill" style="width:58%"></div></div>
+          </div>
+          <div class="cy-stamp-summary">
+            <div class="cy-stamp-big" id="binder-big">7</div>
+            <div>Çıkartma Bulundu<br><span style="color:var(--cy-ink-soft)">Dinlemek için karta dokun!</span></div>
+          </div>
+        </aside>
+        <div class="cy-binder-right">
+          <div class="cy-binder-head">
+            <div class="cy-binder-cat" id="binder-cat-label">All Stickers</div>
+            <button class="cy-btn sm" id="btn-close-binder"><svg class="ico ico-sm"><use href="#ico-close"/></svg><span>Close</span></button>
+          </div>
+          <div class="cy-sticker-grid" id="binder-grid"></div>
+        </div>
+      </div>
+      <nav class="cy-index-tabs" id="binder-tabs" aria-label="Word Categories">
+        <button class="cy-idx-tab active" data-cat="All" style="--tab-col:#a8422d">All</button>
+        <button class="cy-idx-tab" data-cat="Food" style="--tab-col:#c47a32">Food</button>
+        <button class="cy-idx-tab" data-cat="Animals" style="--tab-col:#245654">Animals</button>
+        <button class="cy-idx-tab" data-cat="Places" style="--tab-col:#4678a0">Places</button>
+        <button class="cy-idx-tab" data-cat="Nature" style="--tab-col:#588249">Nature</button>
+      </nav>
+    </div>
+  </section>
+
+  <!-- 4. SCREEN: Two-Page Pop-Up Book Closing Finale -->
+  <section class="cy-modal-backdrop" id="scr-finale" hidden>
+    <div class="cy-finale-book">
+      <div class="cy-finale-left">
+        <div class="cy-wax-seal"><svg class="ico-seal"><use href="#ico-star"/></svg></div>
+        <div class="cy-finale-stars">
+          <svg class="ico ico-lg"><use href="#ico-star"/></svg>
+          <svg class="ico ico-xl"><use href="#ico-star"/></svg>
+          <svg class="ico ico-lg"><use href="#ico-star"/></svg>
+        </div>
+        <h2 class="cy-finale-heading">Hooray!<br>Picnic Time!</h2>
+        <div style="font-size:13px; color:var(--cy-ink-soft)">Milo's Paper Village tamamlandı!</div>
+        <div class="cy-badge-strip">
+          <span class="cy-earn-badge"><svg class="ico ico-sm"><use href="#ico-owl"/></svg> Owl Badge 3/3</span>
+          <span class="cy-earn-badge" style="border-color:var(--cy-sage); color:var(--cy-sage)"><svg class="ico ico-sm"><use href="#ico-book"/></svg> 15/15 Kelime</span>
+        </div>
+      </div>
+      <div class="cy-finale-right">
+        <div style="font-family:Georgia,serif; font-size:15px; font-weight:700; color:var(--cy-accent-dark)">Bugün Öğrendiğin İngilizce Kalıplar (Dokun &amp; Dinle)</div>
+        <ul class="cy-pattern-list">
+          <li><button class="cy-pattern-btn" data-say="The blue ball is under the bridge!"><svg class="ico ico-md"><use href="#ico-ball"/></svg><span style="flex:1"><strong>under</strong> the bridge — <em>a blue ball</em></span><svg class="ico ico-sm"><use href="#ico-speaker"/></svg></button></li>
+          <li><button class="cy-pattern-btn" data-say="Can I have a warm bread, please?"><svg class="ico ico-md"><use href="#ico-bread"/></svg><span style="flex:1"><strong>Can I have</strong> a warm bread, <strong>please</strong>?</span><svg class="ico ico-sm"><use href="#ico-speaker"/></svg></button></li>
+          <li><button class="cy-pattern-btn" data-say="Three red apples behind the tall tree!"><svg class="ico ico-md"><use href="#ico-apple"/></svg><span style="flex:1"><strong>three red apples</strong> — <em>behind the tree</em></span><svg class="ico ico-sm"><use href="#ico-speaker"/></svg></button></li>
+        </ul>
+        <div class="cy-parent-note">
+          <div class="cy-parent-title"><svg class="ico ico-sm"><use href="#ico-bulb"/></svg><span>Evde / Sınıfta 10 Saniyelik Pratik</span></div>
+          Çocuğunuza gülümseyerek sorun: <strong>"Can I have an apple, please?"</strong> —
+          Nesneyi uzatıp <strong>"Here you are!"</strong> dediğinde alkışlayarak <strong>"Thank you!"</strong> deyin.
+        </div>
+        <div class="cy-finale-actions">
+          <button class="cy-btn sm"><svg class="ico ico-sm"><use href="#ico-atlas"/></svg><span>Atlas</span></button>
+          <button class="cy-btn sm">Play Again</button>
+          <button class="cy-btn primary sm">Keep Exploring</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Preview Switcher -->
+  <nav class="switcher" aria-label="Template Screens">
+    <button class="sw-btn active" data-show="splash">1. Giriş</button>
+    <button class="sw-btn" data-show="hud">2. Pocket HUD</button>
+    <button class="sw-btn" data-show="binder">3. Ayraçlı Albüm</button>
+    <button class="sw-btn" data-show="finale">4. İki Sayfalı Final</button>
+  </nav>
+
+<script>
+  const SAMPLE_WORDS = [
+    { en: 'a red apple', tr: 'kırmızı bir elma', cat: 'Food', ico: 'ico-apple', found: true },
+    { en: 'a warm bread', tr: 'sıcak bir ekmek', cat: 'Food', ico: 'ico-bread', found: true },
+    { en: 'a picnic basket', tr: 'piknik sepeti', cat: 'Food', ico: 'ico-basket', found: false },
+    { en: 'a sleepy cat', tr: 'uykulu bir kedi', cat: 'Animals', ico: 'ico-cat', found: true },
+    { en: 'a wise owl', tr: 'bilge bir baykuş', cat: 'Animals', ico: 'ico-owl', found: true },
+    { en: 'a yellow house', tr: 'sarı bir ev', cat: 'Places', ico: 'ico-house', found: true },
+    { en: 'a bakery', tr: 'bir fırın', cat: 'Places', ico: 'ico-bakery', found: false },
+    { en: 'a wooden bridge', tr: 'ahşap bir köprü', cat: 'Places', ico: 'ico-bridge', found: true },
+    { en: 'a blue boat', tr: 'mavi bir kayık', cat: 'Places', ico: 'ico-boat', found: false },
+    { en: 'a tall tree', tr: 'uzun bir ağaç', cat: 'Nature', ico: 'ico-tree', found: true },
+    { en: 'a flower bush', tr: 'çiçekli çalı', cat: 'Nature', ico: 'ico-flower', found: false },
+    { en: 'a blue ball', tr: 'mavi bir top', cat: 'Nature', ico: 'ico-ball', found: false },
+  ];
+
+  function say(text) {
+    try {
+      window.speechSynthesis?.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US'; u.rate = 0.88;
+      window.speechSynthesis?.speak(u);
+    } catch {}
+  }
+
+  function renderBinder(cat = 'All') {
+    const grid = document.getElementById('binder-grid');
+    const list = cat === 'All' ? SAMPLE_WORDS : SAMPLE_WORDS.filter((w) => w.cat === cat);
+    document.getElementById('binder-cat-label').textContent = cat === 'All' ? 'All Stickers' : `${cat} Stickers`;
+    grid.innerHTML = list.map((w) => `
+      <button type="button" class="cy-sticker ${w.found ? '' : 'blind'}" ${w.found ? `data-say="${w.en}"` : 'disabled'}>
+        <div class="cy-st-ico"><svg class="ico ico-xl"><use href="#${w.ico}"/></svg></div>
+        <div class="cy-st-en">${w.found ? w.en : '? ? ?'}</div>
+        <div class="cy-st-tr">${w.found ? w.tr : w.cat}</div>
+      </button>
+    `).join('');
+    grid.querySelectorAll('[data-say]').forEach((b) => b.addEventListener('click', () => say(b.dataset.say)));
+  }
+
+  const screens = {
+    splash: document.getElementById('scr-splash'),
+    hud: document.getElementById('scr-hud'),
+    binder: document.getElementById('scr-binder'),
+    finale: document.getElementById('scr-finale'),
+  };
+
+  function show(name) {
+    Object.entries(screens).forEach(([k, el]) => { el.hidden = k !== name; });
+    document.querySelectorAll('.sw-btn').forEach((b) => b.classList.toggle('active', b.dataset.show === name));
+  }
+
+  document.querySelectorAll('.sw-btn').forEach((b) => b.addEventListener('click', () => show(b.dataset.show)));
+  document.getElementById('btn-splash-play').addEventListener('click', () => { say('Welcome to Milo Paper Village!'); show('hud'); });
+  document.getElementById('btn-open-binder').addEventListener('click', () => show('binder'));
+  document.getElementById('btn-close-binder').addEventListener('click', () => show('hud'));
+  document.querySelectorAll('.cy-idx-tab').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.cy-idx-tab').forEach((t) => t.classList.remove('active'));
+      tab.classList.add('active');
+      renderBinder(tab.dataset.cat);
+    });
+  });
+  document.querySelectorAll('.cy-pattern-btn').forEach((b) => b.addEventListener('click', () => say(b.dataset.say)));
+
+  renderBinder('All');
+
+  const params = new URLSearchParams(location.search);
+  const start = params.get('screen');
+  if (params.get('clean') === '1') document.body.classList.add('clean-shot');
+  if (start && screens[start]) show(start);
+</script>
+</body>
+</html>

@@ -1,0 +1,625 @@
+/* ==========================================================================
+   Ceyling Kağıt Atlası — Reusable Papercraft UI Template v3
+   Layout & UX inspired by OpenGame GUI sets (Posthorn Hollow, Folded Crown,
+   Foldway Fable, Cloverbrook Acres), crafted 100% in matte cardstock, cocoa
+   ink, double neatlines, cut-paper shadows, and zero pure #000 / #fff.
+   ========================================================================== */
+
+:root {
+  --cy-page: #efe0c2;
+  --cy-page-hi: #f4ead6;
+  --cy-page-lo: #e2cfa9;
+  --cy-core: #fbf6ea;
+  --cy-edge: #cfb890;
+  --cy-ink: #3d281a;
+  --cy-ink-soft: rgba(61, 40, 26, 0.72);
+  --cy-ink-faint: rgba(61, 40, 26, 0.42);
+  --cy-accent: #a8422d;
+  --cy-accent-hi: #be4d36;
+  --cy-accent-dark: #7d2c1c;
+  --cy-teal: #245654;
+  --cy-teal-hi: #2f6c69;
+  --cy-gold: #d59f3c;
+  --cy-gold-soft: #f2da92;
+  --cy-sage: #588249;
+  --cy-sage-soft: #dce8c8;
+  --cy-wood: #6e3f28;
+  --cy-binder-spine: #5c3a27;
+  --cy-shadow: rgba(48, 30, 14, 0.30);
+
+  --cy-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78 .58' numOctaves='3' seed='41' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .22 0 0 0 0 .12 .34 0 0 0 -.14'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --cy-cut: inset 1px 1px 0 rgba(251, 246, 234, 0.78), 0 0 0 1px rgba(61, 40, 26, 0.78), 1px 1px 0 1px rgba(61, 40, 26, 0.72);
+  --cy-raised: var(--cy-cut), 1px 2px 0 var(--cy-edge), 2px 3px 2px rgba(61, 40, 26, 0.36), 6px 10px 16px rgba(61, 40, 26, 0.22);
+  --cy-pressed: var(--cy-cut), 0 0 0 var(--cy-edge), 1px 1px 1px rgba(61, 40, 26, 0.42);
+  --cy-spring: cubic-bezier(0.2, 0.9, 0.3, 1.07);
+}
+
+/* ---- Cardstock Base ---- */
+.cy-sheet {
+  background: var(--cy-grain), radial-gradient(ellipse at 24% 20%, var(--cy-page-hi) 0, var(--cy-page) 68%, var(--cy-page-lo) 100%);
+  border: 1.8px solid rgba(61, 40, 26, 0.78);
+  border-radius: 8px 10px 9px 7px;
+  box-shadow:
+    inset 0 0 0 3px var(--cy-page),
+    inset 0 0 0 4px rgba(61, 40, 26, 0.22),
+    1px 2px 0 var(--cy-edge),
+    0 10px 26px var(--cy-shadow);
+  color: var(--cy-ink);
+}
+
+/* ---- Buttons ---- */
+.cy-btn {
+  appearance: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: 'Trebuchet MS', system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.15;
+  padding: 8px 13px;
+  border-radius: 7px;
+  border: none;
+  background: var(--cy-grain), linear-gradient(180deg, var(--cy-page-hi) 0, var(--cy-page) 100%);
+  color: var(--cy-ink);
+  box-shadow: var(--cy-raised);
+  text-decoration: none;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+}
+.cy-btn:hover { transform: translateY(-1px); filter: brightness(1.03); }
+.cy-btn:active { transform: translateY(1px); box-shadow: var(--cy-pressed); }
+.cy-btn.primary {
+  background: var(--cy-grain), linear-gradient(180deg, var(--cy-accent-hi) 0, var(--cy-accent) 100%);
+  color: var(--cy-core);
+  box-shadow: inset 1px 1px 0 rgba(251, 246, 234, 0.34), 0 0 0 1px rgba(61, 40, 26, 0.85), 1px 2px 0 #702618, 2px 5px 12px var(--cy-shadow);
+}
+.cy-btn.teal {
+  background: var(--cy-grain), linear-gradient(180deg, var(--cy-teal-hi) 0, var(--cy-teal) 100%);
+  color: var(--cy-core);
+  box-shadow: inset 1px 1px 0 rgba(251, 246, 234, 0.3), 0 0 0 1px rgba(26, 56, 54, 0.9), 1px 2px 0 #183a38, 2px 5px 12px var(--cy-shadow);
+}
+.cy-btn.lg {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 18px;
+  letter-spacing: 0.04em;
+  padding: 12px 30px;
+  border-radius: 10px;
+}
+.cy-btn.sm { padding: 6px 10px; font-size: 12px; }
+
+/* ---- 1. Title Splash Curtain (Posthorn Hollow / Foldway Fable inspired) ---- */
+.cy-splash-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: radial-gradient(ellipse at center, rgba(48, 30, 14, 0.24) 0, rgba(38, 22, 12, 0.56) 100%);
+  backdrop-filter: blur(4px);
+}
+.cy-splash-card {
+  position: relative;
+  width: min(470px, 100%);
+  padding: 36px 30px 26px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+/* Scalloped ribbon banner crowning the title card */
+.cy-splash-ribbon {
+  position: absolute;
+  top: -19px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 20px;
+  border-radius: 5px;
+  background: var(--cy-grain), linear-gradient(180deg, var(--cy-teal-hi) 0, var(--cy-teal) 100%);
+  color: var(--cy-core);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  border: 1.8px solid rgba(26, 56, 54, 0.9);
+  box-shadow: 0 4px 10px rgba(34, 22, 12, 0.34);
+}
+/* Brass corner pins */
+.cy-pin-corner {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #f2da92 0, #c88e2e 65%, #7a5216 100%);
+  border: 1px solid var(--cy-ink);
+  box-shadow: 1px 1px 2px rgba(48, 30, 14, 0.45);
+}
+.cy-pin-corner.tl { top: 10px; left: 10px; }
+.cy-pin-corner.tr { top: 10px; right: 10px; }
+.cy-pin-corner.bl { bottom: 10px; left: 10px; }
+.cy-pin-corner.br { bottom: 10px; right: 10px; }
+
+.cy-splash-title {
+  margin: 4px 0 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(27px, 4.5vw, 34px);
+  line-height: 1.12;
+  color: var(--cy-accent-dark);
+}
+.cy-splash-sub {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--cy-teal);
+}
+.cy-splash-desc {
+  margin: 0;
+  max-width: 36ch;
+  font-size: 13.5px;
+  line-height: 1.48;
+  color: var(--cy-ink-soft);
+}
+.cy-splash-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 2px;
+}
+.cy-meta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: var(--cy-core);
+  border: 1.4px dashed rgba(61, 40, 26, 0.35);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--cy-ink);
+}
+.cy-splash-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+.cy-splash-note {
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: var(--cy-ink-soft);
+}
+
+/* ---- 2. Compact Pocket HUD (Cloverbrook Acres inspired) ---- */
+.cy-pocket-hud {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  left: max(12px, env(safe-area-inset-left));
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.cy-pocket-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px 6px 8px;
+  border-radius: 999px;
+  background: var(--cy-grain), linear-gradient(180deg, var(--cy-page-hi) 0, var(--cy-page) 100%);
+  border: 1.8px solid rgba(61, 40, 26, 0.78);
+  box-shadow: inset 1px 1px 0 var(--cy-core), 1px 3px 0 var(--cy-edge), 0 8px 18px var(--cy-shadow);
+}
+.cy-world-badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--cy-accent);
+  color: var(--cy-core);
+  border: 2px solid var(--cy-core);
+  box-shadow: 0 0 0 1px var(--cy-ink);
+  display: grid;
+  place-items: center;
+  font-family: Georgia, serif;
+  font-size: 15px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+.cy-pockets {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.cy-slot {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: rgba(251, 246, 234, 0.75);
+  border: 1.8px dashed rgba(61, 40, 26, 0.36);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 0.2s var(--cy-spring), background 0.2s ease, border-color 0.2s ease;
+}
+.cy-slot:hover { transform: translateY(-2px); }
+.cy-slot .cy-slot-ico { opacity: 0.32; filter: grayscale(1); transition: opacity 0.2s ease, filter 0.2s ease; }
+.cy-slot.filled {
+  background: var(--cy-sage-soft);
+  border-style: solid;
+  border-color: var(--cy-sage);
+  box-shadow: 0 2px 6px rgba(48, 30, 14, 0.16);
+}
+.cy-slot.filled .cy-slot-ico { opacity: 1; filter: none; }
+.cy-slot.owl-slot { border-color: rgba(36, 86, 84, 0.55); }
+.cy-slot.owl-slot.filled { background: #d3e8e4; border-color: var(--cy-teal); }
+.cy-slot-count {
+  position: absolute;
+  bottom: -5px;
+  right: -5px;
+  padding: 1px 5px;
+  border-radius: 99px;
+  background: var(--cy-wood);
+  color: var(--cy-core);
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 1.1;
+  border: 1.4px solid var(--cy-core);
+}
+.cy-slot.filled .cy-slot-count { background: var(--cy-sage); }
+.cy-slot.owl-slot.filled .cy-slot-count { background: var(--cy-teal); }
+
+.cy-pocket-tip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--cy-grain), var(--cy-core);
+  border: 1.5px solid rgba(61, 40, 26, 0.65);
+  box-shadow: 0 4px 12px rgba(48, 30, 14, 0.22);
+  font-size: 12.5px;
+  color: var(--cy-ink);
+  max-width: min(360px, calc(100vw - 24px));
+}
+
+/* ---- 3. Tabbed Scrapbook Word Binder (Posthorn Hollow inspired) ---- */
+.cy-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  background: rgba(34, 22, 12, 0.52);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+.cy-binder-wrap {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  width: min(820px, 100%);
+  max-height: min(82dvh, 540px);
+}
+.cy-binder {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  background: var(--cy-page);
+  border: 2px solid var(--cy-ink);
+  border-radius: 10px 6px 6px 10px;
+  box-shadow:
+    0 2px 0 1px #8d6844,
+    0 5px 0 1px #d6be96,
+    0 8px 0 1px #6a4a31,
+    4px 16px 32px rgba(24, 12, 6, 0.5);
+  overflow: hidden;
+  position: relative;
+}
+/* Subtle ring-binder center spine */
+.cy-binder::after {
+  content: '';
+  position: absolute;
+  top: 0; bottom: 0; left: 220px;
+  width: 14px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, transparent, rgba(61, 40, 26, 0.16) 45%, rgba(61, 40, 26, 0.28) 50%, rgba(251, 246, 234, 0.35) 58%, transparent);
+  pointer-events: none;
+}
+.cy-binder-left {
+  padding: 20px 16px;
+  background: var(--cy-grain), linear-gradient(160deg, var(--cy-page-hi) 0, var(--cy-page-lo) 100%);
+  border-right: 1.5px solid rgba(61, 40, 26, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.cy-binder-title {
+  margin: 0;
+  font-family: Georgia, serif;
+  font-size: 20px;
+  line-height: 1.18;
+  color: var(--cy-accent-dark);
+}
+.cy-binder-sub { font-size: 12px; color: var(--cy-ink-soft); }
+.cy-progress-meter {
+  background: rgba(61, 40, 26, 0.12);
+  border-radius: 99px;
+  height: 11px;
+  overflow: hidden;
+  border: 1px solid rgba(61, 40, 26, 0.32);
+}
+.cy-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--cy-gold) 0, var(--cy-accent) 100%);
+  border-radius: 99px;
+  transition: width 0.35s var(--cy-spring);
+}
+.cy-stamp-summary {
+  margin-top: auto;
+  padding: 10px;
+  border-radius: 9px;
+  background: var(--cy-core);
+  border: 1.5px dashed rgba(36, 86, 84, 0.5);
+  text-align: center;
+  font-size: 12px;
+  color: var(--cy-ink);
+}
+.cy-stamp-big {
+  font-family: Georgia, serif;
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--cy-teal);
+  line-height: 1.1;
+}
+
+.cy-binder-right {
+  padding: 16px 18px;
+  background: var(--cy-grain), radial-gradient(ellipse at 30% 25%, var(--cy-core) 0, var(--cy-page) 88%);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  overflow: hidden;
+}
+.cy-binder-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 7px;
+  border-bottom: 1.4px solid rgba(61, 40, 26, 0.2);
+}
+.cy-binder-cat {
+  font-family: Georgia, serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--cy-teal);
+}
+.cy-sticker-grid {
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 9px;
+  padding: 2px 3px 6px 2px;
+}
+.cy-sticker {
+  font-family: inherit;
+  text-align: center;
+  padding: 10px 7px;
+  border-radius: 9px;
+  background: var(--cy-core);
+  border: 1.6px solid rgba(61, 40, 26, 0.36);
+  box-shadow: 0 2px 6px rgba(61, 40, 26, 0.14);
+  cursor: pointer;
+  color: var(--cy-ink);
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+.cy-sticker:hover { transform: translateY(-2px) rotate(-0.8deg); border-color: var(--cy-accent); }
+.cy-sticker.blind {
+  opacity: 0.45;
+  border-style: dashed;
+  background: rgba(239, 224, 194, 0.55);
+  box-shadow: none;
+  cursor: default;
+}
+.cy-sticker.blind:hover { transform: none; }
+.cy-sticker.blind .cy-st-ico { filter: grayscale(1) opacity(0.5); }
+.cy-st-ico { display: grid; place-items: center; height: 36px; margin-bottom: 4px; }
+.cy-st-en { font-size: 12.5px; font-weight: 800; }
+.cy-st-tr { font-size: 11px; color: var(--cy-ink-soft); margin-top: 2px; }
+
+/* Bookmark Index Tabs protruding from right edge of the binder! */
+.cy-index-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px 0;
+  z-index: 2;
+  margin-left: -3px;
+}
+.cy-idx-tab {
+  appearance: none;
+  cursor: pointer;
+  text-align: left;
+  padding: 8px 12px 8px 10px;
+  border: 1.8px solid var(--cy-ink);
+  border-left: none;
+  border-radius: 0 8px 8px 0;
+  font-family: 'Trebuchet MS', sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--cy-core);
+  background: var(--tab-col, var(--cy-teal));
+  box-shadow: 3px 3px 8px rgba(34, 22, 12, 0.28);
+  transition: transform 0.16s ease, padding-right 0.16s ease;
+  white-space: nowrap;
+}
+.cy-idx-tab:hover { transform: translateX(3px); }
+.cy-idx-tab.active {
+  padding-right: 18px;
+  transform: translateX(5px);
+  box-shadow: 4px 4px 10px rgba(34, 22, 12, 0.36);
+}
+
+/* ---- 4. Two-Page Pop-Up Book Closing Finale (Posthorn Hollow / Foldway Fable inspired) ---- */
+.cy-finale-book {
+  position: relative;
+  width: min(760px, 100%);
+  display: grid;
+  grid-template-columns: 270px 1fr;
+  background: var(--cy-page);
+  border: 2px solid var(--cy-ink);
+  border-radius: 9px;
+  box-shadow:
+    0 2px 0 1px #8d6844,
+    0 5px 0 1px #d6be96,
+    0 8px 0 1px #6a4a31,
+    5px 18px 34px rgba(24, 12, 6, 0.54);
+  overflow: hidden;
+}
+.cy-finale-left {
+  position: relative;
+  padding: 24px 20px;
+  background: var(--cy-grain), linear-gradient(170deg, #f4ead6 0, #e3cea6 100%);
+  border-right: 1.8px solid rgba(61, 40, 26, 0.25);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 12px;
+}
+.cy-wax-seal {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #f2da92 0, var(--cy-gold) 58%, #9b6c1e 100%);
+  border: 3px solid var(--cy-core);
+  box-shadow: 0 0 0 2px var(--cy-ink), 3px 6px 14px rgba(48, 30, 14, 0.34);
+  display: grid;
+  place-items: center;
+}
+.cy-finale-stars {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+}
+.cy-finale-heading {
+  margin: 0;
+  font-family: Georgia, serif;
+  font-size: 24px;
+  line-height: 1.15;
+  color: var(--cy-accent-dark);
+}
+.cy-badge-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+.cy-earn-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: var(--cy-core);
+  border: 1.6px solid var(--cy-teal);
+  color: var(--cy-teal);
+  font-size: 11px;
+  font-weight: 800;
+  box-shadow: 0 2px 5px rgba(48, 30, 14, 0.12);
+}
+.cy-finale-right {
+  padding: 22px 22px 20px;
+  background: var(--cy-grain), radial-gradient(ellipse at 30% 25%, var(--cy-core) 0, var(--cy-page) 90%);
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+.cy-pattern-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.cy-pattern-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 11px;
+  border-radius: 8px;
+  background: var(--cy-core);
+  border: 1.5px solid rgba(61, 40, 26, 0.25);
+  box-shadow: 0 2px 5px rgba(48, 30, 14, 0.08);
+  text-align: left;
+  font-family: inherit;
+  font-size: 13.5px;
+  color: var(--cy-ink);
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+.cy-pattern-btn:hover { transform: translateX(3px); border-color: var(--cy-accent); }
+.cy-parent-note {
+  padding: 10px 13px;
+  border-radius: 9px;
+  background: var(--cy-core);
+  border: 1.6px dashed rgba(36, 86, 84, 0.56);
+  font-size: 12.6px;
+  line-height: 1.44;
+}
+.cy-parent-title {
+  font-family: Georgia, serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--cy-teal);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+.cy-finale-actions {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* ---- Responsive Tablet / Phone ---- */
+@media (max-width: 720px) {
+  .cy-binder-wrap { flex-direction: column; max-height: 88dvh; }
+  .cy-binder { grid-template-columns: 1fr; }
+  .cy-binder::after { display: none; }
+  .cy-binder-left { border-right: none; border-bottom: 1.5px solid rgba(61, 40, 26, 0.22); padding: 14px 16px; }
+  .cy-stamp-summary { display: none; }
+  .cy-index-tabs {
+    flex-direction: row;
+    overflow-x: auto;
+    padding: 0 8px;
+    margin-left: 0;
+    margin-top: -2px;
+    gap: 5px;
+  }
+  .cy-idx-tab {
+    border: 1.8px solid var(--cy-ink);
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+    padding: 6px 10px;
+  }
+  .cy-idx-tab.active { padding-right: 10px; transform: translateY(3px); }
+  .cy-finale-book { grid-template-columns: 1fr; max-height: 90dvh; overflow-y: auto; }
+  .cy-finale-left { border-right: none; border-bottom: 1.5px solid rgba(61, 40, 26, 0.22); padding: 18px 16px; }
+}
