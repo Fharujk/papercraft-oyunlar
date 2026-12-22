@@ -1127,13 +1127,30 @@ export function createPieceFactories(rnd) {
       }
     }, { w: 5.0, h: 1.75, name: 'fence' }),
     signpost: () => P2.drawnPiece((gg, ink) => {
+      // Sturdy wooden signpost
       gg.fillStyle = ink(C.woodDark);
-      D.rect(gg, -0.12, 0, 0.24, 2.35, 0.05);
+      D.rect(gg, -0.14, 0, 0.28, 2.25, 0.05);
       gg.fillStyle = ink(C.wood);
-      D.poly(gg, [[-0.85, 1.6], [0.65, 1.6], [0.95, 1.85], [0.65, 2.1], [-0.85, 2.1]]);
+      D.poly(gg, [[-0.86, 1.48], [0.64, 1.48], [0.94, 1.74], [0.64, 2.0], [-0.86, 2.0]]);
       gg.fillStyle = ink(C.cream, 'print');
-      D.rect(gg, -0.65, 1.78, 1.12, 0.14, 0.04);
-    }, { w: 2.1, h: 2.5, name: 'signpost' }),
+      D.rect(gg, -0.66, 1.67, 1.12, 0.14, 0.04);
+      // Lulu the Listening Owl perched right on top of the wooden sign!
+      gg.fillStyle = ink('#8d5f3c');
+      D.ell(gg, -0.02, 2.48, 0.44, 0.52); // round owl body overlapping top of sign
+      D.poly(gg, [[-0.36, 2.86], [-0.24, 3.16], [-0.08, 2.94]]); // left ear tuft
+      D.poly(gg, [[0.32, 2.86], [0.20, 3.16], [0.04, 2.94]]);   // right ear tuft
+      gg.fillStyle = ink(C.cream, 'print');
+      D.ell(gg, -0.02, 2.34, 0.25, 0.28); // cream tummy
+      D.ell(gg, -0.16, 2.70, 0.14, 0.14); // big left eye disc
+      D.ell(gg, 0.12, 2.70, 0.14, 0.14);  // big right eye disc
+      gg.fillStyle = ink(C.ink, 'print');
+      D.ell(gg, -0.15, 2.70, 0.06, 0.06);
+      D.ell(gg, 0.11, 2.70, 0.06, 0.06);
+      gg.fillStyle = ink(C.buttercup, 'print');
+      D.poly(gg, [[-0.08, 2.60], [0.04, 2.60], [-0.02, 2.48]]); // beak
+      gg.fillStyle = ink(C.doorBlue, 'print');
+      D.rect(gg, -0.22, 2.06, 0.40, 0.10, 0.04); // little blue scarf/bowtie
+    }, { w: 2.1, h: 3.3, name: 'lulu-owl-signpost' }),
   };
 }
 

@@ -252,6 +252,7 @@ function registerInteractable({ id, wordId, type = 'discover', label, x, z, hand
 
 // ---- 5. Build the Village Landmarks, NPCs, Collectibles & Fill ----
 let miloHero = null;
+let bridgeRoute = null;
 const clickMark = buildClickMark();
 H.scene.add(clickMark);
 
@@ -277,6 +278,12 @@ function buildWorld() {
   walk.add(bridgeNode);
   mark(BRIDGE_X, BRIDGE_Z, bridgeSpan / 2 + 1.4);
   H.spots.bridge = [BRIDGE_X, BRIDGE_Z, yawB, bridgeSpan];
+  const dirX = Math.sin(yawB), dirZ = Math.cos(yawB), reach = bridgeSpan * 0.5 + 1.5;
+  bridgeRoute = {
+    east: [BRIDGE_X + dirX * reach, BRIDGE_Z + dirZ * reach],
+    mid: [BRIDGE_X, BRIDGE_Z],
+    west: [BRIDGE_X - dirX * reach, BRIDGE_Z - dirZ * reach],
+  };
   registerInteractable({
     id: 'bridge', wordId: 'wooden_bridge', type: 'discover', label: 'Wooden Bridge',
     x: BRIDGE_X, z: BRIDGE_Z, handle: bridgeH, radius: 7.5,
@@ -479,10 +486,15 @@ function buildWorld() {
     x: bushPos[0], z: bushPos[1], handle: bushH, radius: 6.0,
   });
 
-  // Village signpost near the path fork & decorative fences
+  // Lulu the Listening Owl perched on the central village signpost!
   const signPos = [pathX(-5.2) + 2.2, -5.2];
-  popup(...K.signpost(), { x: signPos[0], z: signPos[1], yaw: -0.3, scale: 1.05, solid: 0.45 });
-  mark(signPos[0], signPos[1], 1.5);
+  const luluH = popup(...K.signpost(), { x: signPos[0], z: signPos[1], yaw: -0.22, scale: 1.12, solid: 0.5 });
+  mark(signPos[0], signPos[1], 1.7);
+  H.spots.lulu = signPos;
+  registerInteractable({
+    id: 'npc_lulu', wordId: 'lulu_owl', type: 'npc', label: 'Lulu the Owl',
+    x: signPos[0], z: signPos[1], handle: luluH, questId: 'listen_owl', radius: 6.4,
+  });
 
   for (const [fx, fz, fyaw] of [[10.6, -4.6, -0.35], [16.2, -3.2, 0.25], [bakeryPos[0] - 4.2, bakeryPos[1] + 1.8, 0.45]]) {
     if (free(fx, fz, 0.5)) {
@@ -680,6 +692,8 @@ initVillageGame({
   interactables: INTERACTABLES,
   clickMark,
   picnicSpot: PICNIC_SPOT,
+  brookX,
+  bridgeRoute,
   openVillage,
   unfoldPicnicFinale,
   isPicnicUnfolded: () => picnicUnfolded,
