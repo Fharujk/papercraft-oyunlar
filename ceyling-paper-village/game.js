@@ -192,6 +192,23 @@ export function initVillageGame({
       el.questHint.innerHTML = '👋 Tap villagers & objects to explore in <strong>English</strong>!';
       el.picnicActionBtn.hidden = true;
     }
+
+    // Persist progress so Ceyling Paper Atlas displays earned stars & words!
+    try {
+      const key = 'ceyling_progress_v1';
+      const data = JSON.parse(localStorage.getItem(key) || '{}');
+      const doneCount =
+        (state.quests.cat_ball === 'done' ? 1 : 0) +
+        (state.quests.baker_bread === 'done' ? 1 : 0) +
+        (state.quests.gardener_apples === 'done' ? 1 : 0);
+      const prev = data.milo_village || { stars: 0, words: 0 };
+      data.milo_village = {
+        stars: Math.max(prev.stars || 0, state.finaleTriggered ? 3 : doneCount),
+        words: Math.max(prev.words || 0, state.discovered.size),
+        finale: Boolean(prev.finale || state.finaleTriggered),
+      };
+      localStorage.setItem(key, JSON.stringify(data));
+    } catch { /* ignore storage errors in restricted contexts */ }
   }
 
   // ---- Word Discovery Card ----
