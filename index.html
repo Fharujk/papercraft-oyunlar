@@ -1377,7 +1377,8 @@
   });
 
   window.addEventListener('pageshow', () => renderGrade(currentGrade, false));
-  renderGrade(2, true);
+  const initGrade = Number(new URLSearchParams(location.search).get('grade'));
+  renderGrade(GRADES[initGrade] ? initGrade : 2, true);
 })();
 </script>
 </body>
