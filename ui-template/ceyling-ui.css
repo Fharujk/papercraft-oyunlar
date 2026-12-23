@@ -603,23 +603,30 @@
   .cy-binder-wrap { flex-direction: column; max-height: 88dvh; }
   .cy-binder { grid-template-columns: 1fr; }
   .cy-binder::after { display: none; }
-  .cy-binder-left { border-right: none; border-bottom: 1.5px solid rgba(61, 40, 26, 0.22); padding: 14px 16px; }
+  .cy-binder-left { border-right: none; border-bottom: 1.5px solid rgba(61, 40, 26, 0.22); padding: 10px 14px; gap: 6px; }
+  .cy-binder-title { font-size: 17px; }
+  .cy-binder-title br { display: none; }
+  .cy-binder-right { padding: 10px 12px; gap: 8px; }
   .cy-stamp-summary { display: none; }
   .cy-index-tabs {
     flex-direction: row;
     overflow-x: auto;
-    padding: 0 8px;
+    -webkit-overflow-scrolling: touch;
+    padding: 0 6px 4px;
     margin-left: 0;
     margin-top: -2px;
     gap: 5px;
+    flex-shrink: 0;
   }
   .cy-idx-tab {
+    flex: 0 0 auto;
     border: 1.8px solid var(--cy-ink);
     border-top: none;
     border-radius: 0 0 8px 8px;
-    padding: 6px 10px;
+    padding: 7px 11px 6px;
+    font-size: 11.5px;
   }
-  .cy-idx-tab.active { padding-right: 10px; transform: translateY(3px); }
+  .cy-idx-tab.active { padding-right: 11px; transform: translateY(2px); }
   .cy-finale-book { grid-template-columns: 1fr; max-height: 90dvh; overflow-y: auto; }
   .cy-finale-left { border-right: none; border-bottom: 1.5px solid rgba(61, 40, 26, 0.22); padding: 18px 16px; }
 }

@@ -318,6 +318,7 @@ export function initSchoolyardGame({
   el.listenStopBtn.addEventListener('click', (e) => { e.stopPropagation(); stopListeningChallenge(); });
   el.chipParrot.addEventListener('click', (e) => {
     e.stopPropagation();
+    if (state.splashOpen || state.albumOpen || state.finaleModalOpen || state.dialogueOpen) return;
     if (state.listen.active) { const r = LISTEN_ROUNDS[state.listen.round]; if (r) speakEnglish(r.speech); return; }
     handlePipiParrot();
   });
@@ -599,7 +600,11 @@ export function initSchoolyardGame({
 
   const projV = new THREE.Vector3();
   let nearestPromptItem = null;
-  el.floatingPrompt.addEventListener('click', (e) => { e.stopPropagation(); if (nearestPromptItem) interactWith(nearestPromptItem); });
+  el.floatingPrompt.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (state.splashOpen || state.albumOpen || state.finaleModalOpen || state.dialogueOpen) return;
+    if (nearestPromptItem) interactWith(nearestPromptItem);
+  });
 
   H.onStep((time, dt) => {
     const pc = window.__papercraft; if (!pc) return;

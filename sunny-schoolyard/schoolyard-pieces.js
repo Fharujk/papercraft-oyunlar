@@ -259,29 +259,29 @@ export function buildSchoolBus(paper, seed = 140) {
   const body = P2.drawnPiece((gg, ink) => {
     // Tires connected solidly to the bus chassis
     gg.fillStyle = ink(C.ink);
-    D.ell(gg, -1.7, 0.42, 0.48, 0.48);
-    D.ell(gg, 1.55, 0.42, 0.48, 0.48);
+    D.ell(gg, -1.7, 0.50, 0.48, 0.48);
+    D.ell(gg, 1.55, 0.50, 0.48, 0.48);
     // Main yellow bus body
     gg.fillStyle = ink(C.busYellow);
-    D.rect(gg, -2.6, 0.42, 5.2, 2.0, 0.34);
+    D.rect(gg, -2.6, 0.50, 5.2, 2.0, 0.34);
     // Bonnet nose at right
-    D.rect(gg, 2.1, 0.42, 0.85, 1.28, 0.24);
+    D.rect(gg, 2.1, 0.50, 0.85, 1.28, 0.24);
     // Stripe along center
     gg.fillStyle = ink(C.ink, 'print');
-    D.rect(gg, -2.55, 1.15, 4.9, 0.16, 0.04);
+    D.rect(gg, -2.55, 1.23, 4.9, 0.16, 0.04);
     // 4 sky-blue windows
     gg.fillStyle = ink(C.windowSky, 'print');
     for (const wx of [-2.15, -1.1, -0.05, 1.0]) {
-      D.rect(gg, wx, 1.48, 0.82, 0.66, 0.12);
+      D.rect(gg, wx, 1.56, 0.82, 0.66, 0.12);
     }
     // Red taillight & warm headlight
     gg.fillStyle = ink(C.bookRed, 'print');
-    D.ell(gg, -2.42, 0.9, 0.14, 0.14);
+    D.ell(gg, -2.42, 0.98, 0.14, 0.14);
     gg.fillStyle = ink(C.cream, 'print');
-    D.ell(gg, 2.75, 0.96, 0.16, 0.18);
+    D.ell(gg, 2.75, 1.04, 0.16, 0.18);
     // Hubcaps
-    D.ell(gg, -1.7, 0.42, 0.2, 0.2);
-    D.ell(gg, 1.55, 0.42, 0.2, 0.2);
+    D.ell(gg, -1.7, 0.50, 0.2, 0.2);
+    D.ell(gg, 1.55, 0.50, 0.2, 0.2);
   }, { w: 7.0, h: 3.1, name: 'school-bus' });
 
   const mainCard = makeCard(body[0], {
@@ -341,13 +341,13 @@ export function buildMiloSchoolDoll(paper) {
   const tunicY = 0.78, tx = ext(tunicFront), tunicTop = tunicY + tx.y1;
   card(tunicFront, 401, { y: tunicY, z: Z.tunic, back: plain(P2.shade(tunic, -0.06)), name: 'tunic' });
 
-  // Blue & gold school backpack tucked cleanly behind Milo's tunic & legs!
+  // Blue & gold school backpack tucked cleanly behind Milo's upper back (above leg-side swing clearance!)
   const pack = P2.drawnPiece((gg, ink) => {
-    gg.fillStyle = ink(C.coral); D.rect(gg, -0.34, 0, 0.68, 0.9, 0.18);
-    gg.fillStyle = ink(C.busYellow, 'print'); D.rect(gg, -0.24, 0.14, 0.48, 0.34, 0.09);
-    gg.fillStyle = ink(C.trimCream, 'print'); D.rect(gg, -0.14, 0.56, 0.28, 0.12, 0.05);
-  }, { w: 0.78, h: 1.0, name: 'milo-backpack' });
-  card(pack, 405, { y: tunicY + 0.18, z: Z.legs - 0.18, name: 'backpack' });
+    gg.fillStyle = ink(C.coral); D.rect(gg, -0.34, 0, 0.68, 0.78, 0.18);
+    gg.fillStyle = ink(C.busYellow, 'print'); D.rect(gg, -0.24, 0.12, 0.48, 0.3, 0.09);
+    gg.fillStyle = ink(C.trimCream, 'print'); D.rect(gg, -0.14, 0.48, 0.28, 0.11, 0.05);
+  }, { w: 0.78, h: 0.9, name: 'milo-backpack' });
+  card(pack, 405, { y: tunicY + 0.34, z: Z.legs - 0.18, name: 'backpack' });
 
   // Legs
   const legF = (i) => P2.drawnPiece((gg, ink) => {
@@ -385,12 +385,12 @@ export function buildMiloSchoolDoll(paper) {
   // Red School Cap
   const capP = P2.drawnPiece((gg, ink) => {
     gg.fillStyle = ink(cap);
-    D.ell(gg, 0, 0.24, 0.42, 0.28);
-    D.rect(gg, -0.44, 0.08, 0.88, 0.14, 0.07);
+    D.ell(gg, 0, 0.30, 0.42, 0.28);
+    D.rect(gg, -0.44, 0.14, 0.88, 0.14, 0.07);
     gg.fillStyle = ink(C.busYellow, 'print');
-    D.ell(gg, 0, 0.48, 0.08, 0.08);
+    D.ell(gg, 0, 0.54, 0.08, 0.08);
   }, { w: 1.12, h: 0.78, name: 'milo-school-cap' });
-  card(capP, 435, { y: tunicTop + 0.32, z: Z.cap, back: plain(cap), name: 'cap' });
+  card(capP, 435, { y: tunicTop + 0.26, z: Z.cap, back: plain(cap), name: 'cap' });
 
   // Arms
   const armP = (i) => P2.drawnPiece((gg, ink) => {

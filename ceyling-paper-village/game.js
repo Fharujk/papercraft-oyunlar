@@ -342,6 +342,7 @@ export function initVillageGame({
   el.listenStopBtn.addEventListener('click', (e) => { e.stopPropagation(); stopListeningChallenge(); });
   el.chipOwl.addEventListener('click', (e) => {
     e.stopPropagation();
+    if (state.splashOpen || state.albumOpen || state.finaleModalOpen || state.dialogueOpen) return;
     if (state.listen.active) { const r = LISTEN_ROUNDS[state.listen.round]; if (r) speakEnglish(r.speech); return; }
     const lulu = interactables.find((x) => x.id === 'npc_lulu'); if (lulu) handleLuluOwl(lulu);
   });
@@ -563,7 +564,10 @@ export function initVillageGame({
       const hs = hp.x - brookX(hp.z), gs = cx - brookX(cz);
       if (Math.abs(hs) > 1.25 && Math.abs(gs) > 1.25 && hs * gs < 0) {
         const es = bridgeRoute.east[0] - brookX(bridgeRoute.east[1]);
-        const hops = hs * es > 0 ? [bridgeRoute.east, bridgeRoute.mid, bridgeRoute.west] : [bridgeRoute.west, bridgeRoute.mid, bridgeRoute.east];
+        const goingEastToWest = hs * es > 0;
+        const hops = goingEastToWest
+          ? [bridgeRoute.east, bridgeRoute.mid, bridgeRoute.west, ...(bridgeRoute.westBank && cz > -14 ? [bridgeRoute.westBank] : [])]
+          : [...(bridgeRoute.westBank && hp.z > -14 ? [bridgeRoute.westBank] : []), bridgeRoute.west, bridgeRoute.mid, bridgeRoute.east];
         for (const [wx, wz] of hops) queue.push({ x: wx, z: wz, onArrive: null, lastDist: Infinity, stallT: 0, isWaypoint: true });
       }
     }
@@ -651,7 +655,11 @@ export function initVillageGame({
   // ---- Per-Frame Update ----
   const projV = new THREE.Vector3();
   let nearestPromptItem = null;
-  el.floatingPrompt.addEventListener('click', (e) => { e.stopPropagation(); if (nearestPromptItem) interactWith(nearestPromptItem); });
+  el.floatingPrompt.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (state.splashOpen || state.albumOpen || state.finaleModalOpen || state.dialogueOpen) return;
+    if (nearestPromptItem) interactWith(nearestPromptItem);
+  });
 
   H.onStep((time, dt) => {
     const pc = window.__papercraft; if (!pc) return;

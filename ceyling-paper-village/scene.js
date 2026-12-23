@@ -110,7 +110,7 @@ const H = createHarness({
   },
   play: true,
   autoOpen: false, // we open initial village hinges via H.cue while keeping finale picnic folded!
-  walkArea: { x0: -19, x1: 20, z0: -21, z1: 11 },
+  walkArea: { x0: -19, x1: 20, z0: -22.5, z1: 11 },
   camBox: { x0: -7, x1: 9, z0: -13, z1: 2 },
   subject: HERO_AT,
 });
@@ -283,6 +283,7 @@ function buildWorld() {
     east: [BRIDGE_X + dirX * reach, BRIDGE_Z + dirZ * reach],
     mid: [BRIDGE_X, BRIDGE_Z],
     west: [BRIDGE_X - dirX * reach, BRIDGE_Z - dirZ * reach],
+    westBank: [brookX(-10.5) - 5.2, -10.5],
   };
   registerInteractable({
     id: 'bridge', wordId: 'wooden_bridge', type: 'discover', label: 'Wooden Bridge',
@@ -663,7 +664,8 @@ function openVillage(open = true, includeFinale = false) {
   const maxOrder = list.length ? Math.max(...list.map((h) => h.order)) : 0;
   for (const h of list) {
     const k = open ? h.order : maxOrder - h.order;
-    H.fold(h, open, 0.08 + k * (open ? 0.075 : 0.04) + h.jit);
+    const delay = open && h === miloHero ? 0 : (open ? Math.min(0.55, 0.04 + k * 0.032) : 0.04 + k * 0.025) + h.jit * 0.5;
+    H.fold(h, open, delay);
   }
 }
 

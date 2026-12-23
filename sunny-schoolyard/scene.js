@@ -490,7 +490,8 @@ function openSchoolyard(open = true, includeFinale = false) {
   const maxOrder = list.length ? Math.max(...list.map((h) => h.order)) : 0;
   for (const h of list) {
     const k = open ? h.order : maxOrder - h.order;
-    H.fold(h, open, 0.08 + k * (open ? 0.07 : 0.04) + h.jit);
+    const delay = open && h === miloHero ? 0 : (open ? Math.min(0.55, 0.04 + k * 0.032) : 0.04 + k * 0.025) + h.jit * 0.5;
+    H.fold(h, open, delay);
   }
 }
 
