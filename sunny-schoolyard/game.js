@@ -4,6 +4,7 @@
 
 import * as THREE from 'three';
 import { FeltPianoPlayer } from 'papercraft/lib/paper-music.js';
+import { AUDIO_BASE, AUDIO_MAP } from './audio-map.js';
 
 const STK = (name) => name === 'milo_hero'
   ? '../assets/stickers/milo_hero.png'
@@ -93,16 +94,63 @@ export function initSchoolyardGame({
     preferredVoice = pickEnglishVoice();
     window.speechSynthesis.onvoiceschanged = () => { preferredVoice = pickEnglishVoice(); };
   }
-  function speakEnglish(text) {
+  let currentAudio = null;
+  let audioSeqToken = 0;
+  function normSpeech(text) {
+    return String(text || '')
+      .replace(/<[^>]+>/g, '')
+      .replace(/\s*\(\d+\/\d+\)\s*/g, ' ')
+      .replace(/[^\w\s.,!?'-]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .toLowerCase();
+  }
+  function stopSpeech() {
+    audioSeqToken += 1;
+    if (currentAudio) {
+      try { currentAudio.pause(); currentAudio.currentTime = 0; } catch { /* ignore */ }
+      currentAudio = null;
+    }
+    if ('speechSynthesis' in window) {
+      try { window.speechSynthesis.cancel(); } catch { /* ignore */ }
+    }
+  }
+  function fallbackTTS(text) {
     if (!state.voiceEnabled || !('speechSynthesis' in window)) return;
     try {
       window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text.replace(/<[^>]+>/g, '').replace(/[^\w\s.,!?'-]/g, ''));
+      const u = new SpeechSynthesisUtterance(text.replace(/<[^>]+>/g, '').replace(/\s*\(\d+\/\d+\)\s*/g, ' ').replace(/[^\w\s.,!?'-]/g, ''));
       u.lang = preferredVoice?.lang || 'en-US';
       if (preferredVoice) u.voice = preferredVoice;
       u.rate = 0.86; u.pitch = 1.06; u.volume = 0.95;
       window.speechSynthesis.speak(u);
     } catch { /* ignore */ }
+  }
+  function playAudioSeq(files, fallbackText) {
+    const token = ++audioSeqToken;
+    let idx = 0;
+    const playNext = () => {
+      if (!state.voiceEnabled || token !== audioSeqToken || idx >= files.length) return;
+      const a = new Audio(AUDIO_BASE + files[idx++]);
+      a.volume = 0.96;
+      currentAudio = a;
+      a.addEventListener('ended', playNext, { once: true });
+      a.play().catch(() => {
+        if (token === audioSeqToken) { currentAudio = null; fallbackTTS(fallbackText); }
+      });
+    };
+    playNext();
+  }
+  function speakEnglish(text, { clips = null } = {}) {
+    if (!state.voiceEnabled) return;
+    stopSpeech();
+    if (Array.isArray(clips) && clips.length) {
+      const files = clips.map((c) => AUDIO_MAP[normSpeech(c)]).filter(Boolean);
+      if (files.length === clips.length) { playAudioSeq(files, text); return; }
+    }
+    const file = AUDIO_MAP[normSpeech(text)];
+    if (file) { playAudioSeq([file], text); return; }
+    fallbackTTS(text);
   }
   function playChime(notes = [72, 76, 79, 84]) {
     try { music.unlock(); if (!music.muted) music.chime(notes, { vel: 0.14, step: 0.075 }); } catch { /* ignore */ }
@@ -362,7 +410,7 @@ export function initSchoolyardGame({
     el.btnVoice.classList.toggle('muted', !state.voiceEnabled);
     el.icoVoiceUse.innerHTML = `<use href="#${state.voiceEnabled ? 'ico-speaker' : 'ico-speaker-off'}"/>`;
     el.labelVoice.textContent = state.voiceEnabled ? 'Voice' : 'Muted';
-    if (!state.voiceEnabled && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+    if (!state.voiceEnabled) stopSpeech();
   });
   el.btnMusic.addEventListener('click', (e) => {
     e.stopPropagation(); state.musicEnabled = !state.musicEnabled;
@@ -501,7 +549,7 @@ export function initSchoolyardGame({
       if (item.type === 'discover') {
         bouncePiece(item); const w = WORDS[item.wordId], r = LISTEN_ROUNDS[state.listen.round];
         showWordCard(item.wordId, { customLine: `That is ${w.en}! Listen again for Pipi!`, speak: false });
-        if (r) speakEnglish(`That is ${w.en}! Try again! ${r.speech}`); return;
+        if (r) speakEnglish(`That is ${w.en}! Try again! ${r.speech}`, { clips: [w.en, r.speech] }); return;
       }
     }
     bouncePiece(item);
