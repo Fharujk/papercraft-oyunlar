@@ -96,24 +96,39 @@
     }
     .b-dot.popped { transform: scale(0.42); opacity: 0.22; filter: grayscale(1); }
 
-    /* Bottom Play Dock (Word Tiles + Clue + A-Z Clay Keyboard) */
+    /* Bottom Play Dock (Integrated Clue Bar + Word Tiles + A-Z Clay Keyboard) */
     .play-dock {
       position: fixed; left: 50%; bottom: max(10px, env(safe-area-inset-bottom));
       transform: translateX(-50%); z-index: 20;
-      width: min(650px, calc(100vw - 20px));
-      padding: 9px 13px 10px;
-      display: flex; flex-direction: column; align-items: center; gap: 7px;
-      background: rgba(251, 244, 230, 0.90);
+      width: min(670px, calc(100vw - 20px));
+      padding: 10px 13px 11px;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      background: rgba(251, 244, 230, 0.93);
       backdrop-filter: blur(6px);
     }
-    .clue-row {
-      display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
-      font-size: 13.5px; font-weight: 700; color: var(--ink);
-      text-align: center;
+    .clue-bar {
+      width: 100%;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      padding: 6px 10px;
+      border-radius: 12px;
+      background: #f5e8cf;
+      border: 1.6px solid rgba(67, 43, 28, 0.24);
     }
+    .clue-main {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex: 1; min-width: 180px;
+      font-size: 14.5px; font-weight: 800; color: var(--ink);
+    }
+    .clue-actions {
+      display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+    }
+    .clay-btn.sm {
+      padding: 6px 10px; border-radius: 10px; font-size: 12.5px;
+      box-shadow: inset 0 2px 0 rgba(255, 250, 240, 0.9), 0 3px 0 var(--lip);
+    }
+    .clay-btn.sm:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--lip); }
     .tr-pill {
-      padding: 3px 10px; border-radius: 99px; background: #f6e1b4;
-      border: 1.5px solid rgba(67, 43, 28, 0.4); font-size: 12px; color: #7b351e; font-style: italic;
+      padding: 3px 10px; border-radius: 99px; background: #f8e4b7;
+      border: 1.5px solid rgba(67, 43, 28, 0.36); font-size: 12.5px; color: #7b351e; font-style: italic;
     }
 
     .word-slots {
@@ -193,9 +208,11 @@
     .modal-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 6px; }
 
     @media (max-width: 600px) {
-      .play-dock { padding: 9px 9px 10px; gap: 7px; }
+      .play-dock { padding: 8px 9px 9px; gap: 6px; }
+      .clue-bar { padding: 5px 8px; }
+      .clue-main { font-size: 13px; }
       .letter-tile { width: 38px; height: 42px; font-size: 21px; }
-      .clay-key { height: 36px; font-size: 13.5px; border-radius: 9px; }
+      .clay-key { height: 35px; font-size: 13.5px; border-radius: 9px; }
       .kb-row { gap: 4px; }
       .brand-pill span.hide-sm { display: none; }
     }
@@ -221,32 +238,38 @@
     </div>
   </div>
 
-  <!-- Top HUD -->
+  <!-- Minimal Top HUD (Balloons Left + Score + Sound) -->
   <header class="top-hud">
     <div class="hud-group">
       <div class="clay-pill brand-pill">
-        <span class="cat-tag" id="cat-pill">Food</span>
         <span class="hide-sm">Ceylan's Balloons</span>
-        <span id="word-num" style="opacity:.7">1/12</span>
+        <span id="word-num" style="opacity:.75">1/12</span>
       </div>
       <div class="clay-pill stat-pill" aria-live="polite">
         <div class="b-dots" id="balloon-dots" title="Kalan Balonlar"></div>
-        <span>★ <b id="score-val">0</b></span>
-        <span style="opacity:.65; font-size:12px">Best <b id="best-val">0</b></span>
       </div>
     </div>
     <div class="hud-group">
-      <button type="button" class="clay-btn" id="btn-speak" title="Listen to the clue">🔊 Clue</button>
-      <button type="button" class="clay-btn" id="btn-hint" title="Show Turkish hint">💡 TR</button>
+      <div class="clay-pill stat-pill" aria-live="polite">
+        <span>★ <b id="score-val">0</b></span>
+        <span style="opacity:.65; font-size:12px">Best <b id="best-val">0</b></span>
+      </div>
       <button type="button" class="clay-btn" id="btn-sound" aria-pressed="false">🔊 On</button>
     </div>
   </header>
 
-  <!-- Bottom Play Dock -->
+  <!-- Bottom Play Dock (Clue Bar + Word Tiles + Keyboard all in one eye-level zone!) -->
   <section class="clay-pill play-dock" aria-label="Word puzzle keyboard">
-    <div class="clue-row">
-      <span id="clue-text">A sweet red fruit!</span>
-      <span class="tr-pill" id="tr-hint" hidden>Türkçe: elma</span>
+    <div class="clue-bar">
+      <div class="clue-main">
+        <span class="cat-tag" id="cat-pill">Food</span>
+        <span id="clue-text">A sweet red fruit!</span>
+        <span class="tr-pill" id="tr-hint" hidden>Türkçe: elma</span>
+      </div>
+      <div class="clue-actions">
+        <button type="button" class="clay-btn sm" id="btn-speak" title="Listen to the clue">🔊 Dinle</button>
+        <button type="button" class="clay-btn sm" id="btn-hint" title="Show Turkish hint">💡 TR</button>
+      </div>
     </div>
     <div class="word-slots" id="word-slots" aria-live="polite"></div>
     <div class="keyboard" id="keyboard"></div>

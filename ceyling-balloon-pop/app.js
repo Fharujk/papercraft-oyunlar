@@ -188,9 +188,9 @@ async function boot() {
       sound.pop();
       sound.land();
       renderUI();
-      setTimeout(() => sound.speak(game.current.word.toLowerCase()), 520);
+      setTimeout(() => sound.speak(game.current.word.toLowerCase()), 1350);
       clearTimeout(resultTimer);
-      resultTimer = setTimeout(showResult, 950);
+      resultTimer = setTimeout(showResult, 1680);
     }
   }
 

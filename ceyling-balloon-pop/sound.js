@@ -90,8 +90,10 @@ export function createBalloonSounds() {
   };
 
   const land = () => {
-    tone(260, 145, 0.22, 0.24, 0.26, 'sine');
-    tone(185, 130, 0.18, 0.18, 0.44, 'triangle');
+    // Gentle falling whistle (0.56s -> 1.04s) + soft cushion boing (1.06s)
+    tone(560, 210, 0.46, 0.16, 0.56, 'sine');
+    tone(175, 92, 0.18, 0.30, 1.06, 'sine');
+    tone(150, 215, 0.16, 0.18, 1.18, 'triangle');
   };
 
   const speak = (text) => {
