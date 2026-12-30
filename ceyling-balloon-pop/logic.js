@@ -1,21 +1,21 @@
 // Ceyling: Clay Balloon Pop — Pure Deterministic Game Logic (Zero Three.js)
-// MEB Grade 2 Prototype: Animals · Food · School · Colors
+// MEB Grade 2 Prototype with real handcrafted picture clues!
 
 export const MAX_BALLOONS = 6;
 
 export const GRADE2_WORDS = [
-  { word: 'APPLE',  cat: 'Food',    tr: 'elma',          clue: 'A sweet red fruit!',             sentence: 'I see a red apple.' },
-  { word: 'CAT',    cat: 'Animals', tr: 'kedi',          clue: 'A cute pet that says meow!',     sentence: 'Hello, sleepy cat!' },
-  { word: 'BOOK',   cat: 'School',  tr: 'kitap',         clue: 'We read stories in it!',         sentence: 'I have a red book.' },
-  { word: 'BLUE',   cat: 'Colors',  tr: 'mavi',          clue: 'The color of the sunny sky!',    sentence: 'The sky is blue.' },
-  { word: 'DOG',    cat: 'Animals', tr: 'köpek',         clue: 'A friendly pet that barks!',     sentence: 'That is a happy dog.' },
-  { word: 'DESK',   cat: 'School',  tr: 'sıra / masa',   clue: 'You sit at it in class!',        sentence: 'Sit down at the desk.' },
-  { word: 'BREAD',  cat: 'Food',    tr: 'ekmek',         clue: 'Warm and fresh from the bakery!', sentence: 'Can I have warm bread, please?' },
-  { word: 'DUCK',   cat: 'Animals', tr: 'ördek',         clue: 'It swims on the river!',         sentence: 'A white duck is on the water.' },
-  { word: 'RED',    cat: 'Colors',  tr: 'kırmızı',       clue: 'The color of a shiny apple!',    sentence: 'This balloon is red.' },
-  { word: 'BIRD',   cat: 'Animals', tr: 'kuş',           clue: 'It has wings and flies high!',   sentence: 'Look! A little bird!' },
-  { word: 'MILK',   cat: 'Food',    tr: 'süt',           clue: 'A healthy white drink!',         sentence: 'I like warm milk.' },
-  { word: 'PEN',    cat: 'School',  tr: 'kalem',         clue: 'You write and draw with it!',    sentence: 'This is my blue pen.' },
+  { word: 'APPLE',  cat: 'Food',      tr: 'elma',         clue: 'A sweet red fruit!',              sentence: 'I see a red apple.',              img: '../assets/stickers/red_apple.png' },
+  { word: 'CAT',    cat: 'Animals',   tr: 'kedi',         clue: 'A cute pet that says meow!',      sentence: 'Hello, sleepy cat!',              img: '../assets/stickers/sleepy_cat.png' },
+  { word: 'BOOK',   cat: 'School',    tr: 'kitap',        clue: 'We read stories in it!',          sentence: 'I have a red book.',              img: '../assets/stickers/schoolyard/red_book.png' },
+  { word: 'BALL',   cat: 'Toys',      tr: 'top',          clue: 'You kick and bounce it!',         sentence: 'The blue ball is here.',          img: '../assets/stickers/blue_ball.png' },
+  { word: 'BUS',    cat: 'Transport', tr: 'otobüs',       clue: 'A big yellow vehicle for school!', sentence: 'Look! A yellow school bus!',      img: '../assets/stickers/schoolyard/school_bus.png' },
+  { word: 'DUCK',   cat: 'Animals',   tr: 'ördek',        clue: 'A white bird on the water!',      sentence: 'A white duck is on the river.',   img: '../assets/stickers/white_duck.png' },
+  { word: 'DESK',   cat: 'School',    tr: 'sıra / masa',  clue: 'You sit at it in class!',         sentence: 'Sit down at the wooden desk.',    img: '../assets/stickers/schoolyard/school_desk.png' },
+  { word: 'BREAD',  cat: 'Food',      tr: 'ekmek',        clue: 'Warm and fresh from the bakery!', sentence: 'Can I have warm bread, please?',  img: '../assets/stickers/warm_bread.png' },
+  { word: 'PENCIL', cat: 'School',    tr: 'kurşun kalem', clue: 'You write and draw with it!',     sentence: 'This is a yellow pencil!',        img: '../assets/stickers/schoolyard/yellow_pencil.png' },
+  { word: 'TREE',   cat: 'Nature',    tr: 'ağaç',         clue: 'Tall and green in the garden!',   sentence: 'Apples grow on the tall tree.',   img: '../assets/stickers/tall_tree.png' },
+  { word: 'BAG',    cat: 'School',    tr: 'çanta',        clue: 'You carry your books in it!',     sentence: 'That is my school bag.',          img: '../assets/stickers/schoolyard/school_bag.png' },
+  { word: 'BOAT',   cat: 'Transport', tr: 'kayık',        clue: 'It floats on the blue river!',    sentence: 'There is a blue boat on the river.', img: '../assets/stickers/blue_boat.png' },
 ];
 
 export class BalloonGame {
@@ -45,11 +45,10 @@ export class BalloonGame {
     this.stateAt = this.t;
     this.hintShown = false;
 
-    // Visual event timestamps consumed by the 3D clay scene
     this.lastHappyAt = -10;
     this.lastSadAt = -10;
-    this.popEvents = []; // [{ idx, at }]
-    this.balloonStates = Array.from({ length: MAX_BALLOONS }, () => 'intact'); // 'intact' | 'popping' | 'popped'
+    this.popEvents = [];
+    this.balloonStates = Array.from({ length: MAX_BALLOONS }, () => 'intact');
   }
 
   nextWord() {
@@ -79,7 +78,6 @@ export class BalloonGame {
       return { outcome: 'hit', letter: ch };
     }
 
-    // Wrong letter → pop next balloon!
     const popIdx = this.wrongCount;
     this.wrongCount += 1;
     this.lastSadAt = this.t;
@@ -98,7 +96,6 @@ export class BalloonGame {
 
   step(t) {
     this.t = t;
-    // Transition 'popping' balloons to 'popped' after 0.28s anticipation tremor
     for (const ev of this.popEvents) {
       if (this.balloonStates[ev.idx] === 'popping' && t - ev.at >= 0.28) {
         this.balloonStates[ev.idx] = 'popped';

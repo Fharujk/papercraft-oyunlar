@@ -22,6 +22,7 @@ async function boot() {
     scoreVal: $('score-val'),
     bestVal: $('best-val'),
     balloonDots: $('balloon-dots'),
+    wordPic: $('word-pic'),
     clueText: $('clue-text'),
     trHint: $('tr-hint'),
     btnHint: $('btn-hint'),
@@ -31,6 +32,7 @@ async function boot() {
     kb: $('keyboard'),
     resultOverlay: $('result-overlay'),
     resultBadge: $('result-badge'),
+    resPic: $('res-pic'),
     resultTitle: $('result-title'),
     resultWord: $('result-word'),
     resultTr: $('result-tr'),
@@ -120,7 +122,11 @@ async function boot() {
       el.balloonDots.appendChild(d);
     }
 
-    // Clue & optional Turkish hint
+    // Picture clue, English clue & optional Turkish hint
+    if (el.wordPic && el.wordPic.getAttribute('src') !== cur.img) {
+      el.wordPic.src = cur.img;
+      el.wordPic.alt = `${cur.cat} picture clue`;
+    }
     el.clueText.textContent = cur.clue;
     el.trHint.textContent = `Türkçe: ${cur.tr}`;
     el.trHint.hidden = !game.hintShown;
@@ -150,11 +156,16 @@ async function boot() {
   }
 
   let resultTimer = null;
+  let resultPoll = null;
   function showResult() {
     const cur = game.current;
     const won = game.state === 'won';
     el.resultBadge.textContent = won ? '★ HARİKA! ★' : '☁ YUMUŞAK İNİŞ';
     el.resultBadge.className = `res-badge ${won ? 'win' : 'soft'}`;
+    if (el.resPic) {
+      el.resPic.src = cur.img;
+      el.resPic.alt = cur.word;
+    }
     el.resultTitle.textContent = won ? 'You saved the balloons!' : 'Ceylan landed safely!';
     el.resultWord.textContent = cur.word;
     el.resultTr.textContent = cur.tr;
@@ -164,6 +175,7 @@ async function boot() {
 
   function hideResult() {
     clearTimeout(resultTimer);
+    clearInterval(resultPoll);
     el.resultOverlay.classList.remove('open');
   }
 
@@ -180,7 +192,8 @@ async function boot() {
       renderUI(res.letter);
       setTimeout(() => sound.speak(`${game.current.word.toLowerCase()}. ${game.current.sentence}`), 320);
       clearTimeout(resultTimer);
-      resultTimer = setTimeout(showResult, 850);
+      clearInterval(resultPoll);
+      resultTimer = setTimeout(showResult, 900);
     } else if (res.outcome === 'miss') {
       sound.pop();
       renderUI();
@@ -188,9 +201,22 @@ async function boot() {
       sound.pop();
       sound.land();
       renderUI();
-      setTimeout(() => sound.speak(game.current.word.toLowerCase()), 1350);
       clearTimeout(resultTimer);
-      resultTimer = setTimeout(showResult, 1680);
+      clearInterval(resultPoll);
+      const startedAt = game.stateAt;
+      let spokeWord = false;
+      resultPoll = setInterval(() => {
+        if (game.state !== 'lost') { clearInterval(resultPoll); return; }
+        const elapsed = game.t - startedAt;
+        if (!spokeWord && elapsed >= 1.35) {
+          spokeWord = true;
+          sound.speak(game.current.word.toLowerCase());
+        }
+        if (elapsed >= 1.95) {
+          clearInterval(resultPoll);
+          showResult();
+        }
+      }, 100);
     }
   }
 
